@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Minus } from 'lucide-react';
 import { DecisionExample } from '@/components/marketing/Landing';
 import { ProductDemo } from '@/components/marketing/ProductDemo';
 import { MeetingBooking } from '@/components/marketing/MeetingBooking';
@@ -18,6 +18,22 @@ const pages = {
   book: { title: 'Book a call · 30 minutes', description: 'A 30-minute call with VANTAGE’s founder on Google Meet. Bring one real decision you are weighing.' },
   contact: { title: 'Contact VANTAGE', description: 'Talk to VANTAGE about your company’s next decision, pricing or a product question.' },
 } as const;
+
+const plans = [
+  { name: 'Free trial', price: '$0', unit: ' / 14 days', forWho: 'Try the full workspace on one real decision.', cta: 'Start free for 14 days', href: '/signup', featured: false, items: ['Full access, no card', 'Company context, signals and Advisor', 'Optional 30-minute setup call', 'Nothing charged automatically'] },
+  { name: 'Founding plan', price: '$1,000', unit: ' / month', forWho: 'For the first 10 companies. Price locked while you stay.', cta: 'Start with the free trial', href: '/signup', featured: true, items: ['Everything in VANTAGE', 'Decision record and reviews', 'Direct access to the founder', 'Cancel any time'] },
+  { name: 'Decision Sprint', price: '$1,500', unit: ' one-time', forWho: 'Three weeks on one big decision, done with you.', cta: 'Book a call to start', href: '/book', featured: false, items: ['Framing call to define the decision', 'Written memo: risks, options, what to check', 'Review call and a 30-day check-in', 'First month of the founding plan included'] },
+] as const;
+const compare: readonly (readonly [string, boolean | string, boolean | string, boolean | string])[] = [
+  ['Company context, signals and Advisor', true, true, true],
+  ['Decision record and reviews', true, true, true],
+  ['Free written decision breakdown', true, true, true],
+  ['Setup call with the founder', 'Optional', 'Optional', true],
+  ['Direct access to the founder', false, true, true],
+  ['Written decision memo', false, false, true],
+  ['Review call and 30-day check-in', false, false, true],
+  ['Length', '14 days', 'Monthly', '3 weeks + 1 month'],
+];
 type PageName = keyof typeof pages;
 function validPage(name: string): name is PageName { return Object.hasOwn(pages, name); }
 export function generateStaticParams() { return Object.keys(pages).map(page => ({ page })); }
@@ -59,15 +75,21 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
       ].map(([label, title, change, action]) => <section className="vs-container vs-page-section vs-split" key={label}><div><span className="vs-kicker">{label}</span><h2>{title}</h2></div><div><span className="vs-kicker">An illustrative situation</span><p>{change}</p><p>{action}</p></div></section>)}<NextStep />
     </>}
     {page === 'pricing' && <>
-      <Intro kicker="Founding pricing" title={<>Try it free.<br /><em>Pay when it earns its place.</em></>}>Use VANTAGE on a real decision for 14 days, with no card. If it helps you decide better, keep going on the founding plan. If it doesn’t, walk away.</Intro>
-      <section className="vs-container vs-page-section"><div className="vs-workflow vs-plans">{([
-        ['14 days', 'Free trial', '$0', '', 'The full workspace on one real decision you’re facing now. Set it up yourself, or with the founder.', ['Full access, no card', 'Optional 30-minute setup call', 'Nothing charged automatically'], 'Start free for 14 days', '/signup'],
-        ['First 10 companies', 'Founding plan', '$1,000', ' / month', 'Everything in VANTAGE for your company, at a price that stays locked for as long as you stay subscribed.', ['Company context, signals and Advisor', 'Decision record and reviews', 'Direct access to the founder', 'Cancel any time'], 'Start with the free trial', '/signup'],
-        ['3 weeks · Done with you', 'Decision Sprint', '$1,500', ' one-time', 'We work through one big decision together. You get a written decision memo, not just a tool, plus your first month of VANTAGE.', ['Framing call to define the decision', 'Written memo: risks, options, what to check', 'Review call and a 30-day check-in', 'First month of the founding plan included'], 'Book a call to start', '/book'],
-      ] as const).map(([kicker, title, price, unit, copy, items, cta, href], i) => <article key={title} className={i === 1 ? 'vs-plan-featured' : undefined}><div className="vs-step-top">{kicker}</div><h3>{title}</h3><p className="vs-price">{price}{unit && <span>{unit}</span>}</p><p>{copy}</p><ul className="vs-plan-list">{items.map(item => <li key={item}>{item}</li>)}</ul><p className="vs-plan-bonus"><strong>Bonus:</strong> a free written breakdown of your decision</p><Link className={i === 0 ? 'vs-button' : 'vs-text-link'} href={href}>{cta} <ArrowUpRight size={16} /></Link></article>)}</div>
-      <p className="vs-note">Want the breakdown before you sign up? <a href="mailto:bita@vantage.ceo?subject=Free%20decision%20breakdown&body=Company%20and%20website%3A%20%0AYour%20role%3A%20%0AThe%20decision%20you%E2%80%99re%20facing%3A%20%0AWhen%20you%20need%20to%20decide%3A%20">Request it by email</a> and tell us the decision you’re facing. Online card payment isn’t switched on yet, so nothing is ever charged without you agreeing first.</p></section>
-      <section className="vs-container vs-page-section vs-split"><div><span className="vs-kicker">Why this price</span><h2>Less than one<br /><em>wrong decision.</em></h2></div><div><p>A strategy consultant charges five figures to review one decision. A wrong hire, market or pricing change can cost far more. VANTAGE costs less than either and stays with you across every decision, not just one.</p><p>The founding price is for the first 10 companies. It won’t go up for you as long as you stay.</p></div></section>
-      <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-kicker">Pricing questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
+      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>Try it free.<br /><em>Pay when it earns its place.</em></h1><p>Use VANTAGE on a real decision for 14 days, with no card. Keep going if it helps you decide better. Walk away if it doesn’t.</p></section>
+      <section className="vs-container vs-pricing-grid">{plans.map(plan => <article key={plan.name} className={'vs-pcard' + (plan.featured ? ' vs-pcard-featured' : '')}>
+        <div className="vs-pcard-head"><span className="vs-pill">{plan.name}</span>{plan.featured && <span className="vs-pcard-flag">Founding price</span>}<p className="vs-pcard-price">{plan.price}<span>{plan.unit}</span></p></div>
+        <p className="vs-pcard-for">{plan.forWho}</p>
+        <Link className={'vs-pcard-cta' + (plan.featured ? ' vs-pcard-cta-red' : '')} href={plan.href}>{plan.cta} <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        <ul className="vs-pcard-list">{plan.items.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul>
+        <p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p>
+      </article>)}</section>
+      <p className="vs-container vs-pricing-fine">Online card payment isn’t switched on yet, so nothing is charged without you agreeing first.</p>
+      <section className="vs-container vs-compare"><div className="vs-compare-intro"><span className="vs-pill">Compare</span><h2>What each package includes.</h2></div>
+        <div className="vs-compare-table" role="table" aria-label="Compare packages">
+          <div className="vs-compare-row vs-compare-headrow" role="row"><span role="columnheader">What you get</span>{plans.map(plan => <span role="columnheader" key={plan.name}><small>{plan.name}</small><strong>{plan.price}<em>{plan.unit}</em></strong></span>)}</div>
+          {compare.map(([label, ...cells]) => <div className="vs-compare-row" role="row" key={label}><span role="rowheader">{label}</span>{cells.map((cell, i) => <span role="cell" key={i}>{cell === true ? <Check size={16} aria-label="Included" /> : cell === false ? <Minus size={16} aria-label="Not included" /> : cell}</span>)}</div>)}
+        </div></section>
+      <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-pill">Questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
         ['Do I need a card for the trial?', 'No. Sign up with your email or Google account and start. Nothing is charged automatically.'],
         ['What happens when the trial ends?', 'You decide. If VANTAGE is useful, continue on the founding plan. If not, your access ends and you can ask us to delete your data.'],
         ['Why does the Sprint cost more than a month?', 'Because in the Sprint we do the work with you. You get calls with the founder, a written memo on your decision and a check-in a month later, on top of a month of full access. The founding plan is the workspace on its own.'],
@@ -75,7 +97,7 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
         ['What do I need to share?', 'Start with what your business does, who buys and the decision you’re facing. Add financial detail later, only when a decision needs it.'],
         ['Can I cancel?', 'Yes, any time. There is no long-term contract.'],
       ].map(([q, a]) => <details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>
-      <NextStep />
+      <section className="vs-pricing-band"><div className="vs-container"><h2>Not sure which one fits?<br /><em>Get a free breakdown of your decision.</em></h2><div className="vs-actions"><a className="vs-button vs-button-light" href="mailto:bita@vantage.ceo?subject=Free%20decision%20breakdown&body=Company%20and%20website%3A%20%0AYour%20role%3A%20%0AThe%20decision%20you%E2%80%99re%20facing%3A%20%0AWhen%20you%20need%20to%20decide%3A%20">Request a free breakdown <ArrowUpRight size={16} /></a><Link className="vs-text-link" href="/book">Or book a 30-minute call <ArrowRight size={16} /></Link></div></div></section>
     </>}
     {page === 'about' && <>
       <Intro kicker="Our story" title={<>How does a CEO know<br /><em>the decision was right?</em></>}>VANTAGE started with that question. Before the fact, no one can know for certain. But you can decide with the full picture, and learn honestly after. We built VANTAGE for both.</Intro>

@@ -72,12 +72,10 @@ export function Landing() {
       gsap.from('[data-source-card]', { x: i => (i - 1) * 35, y: i => 28 + i * 18, rotation: i => (i - 1) * 5, stagger: .08, scrollTrigger: { trigger: '.vs-signal-scene', start: 'top 90%', end: 'center 55%', scrub: 1 } });
     });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 861px)', () => {
-      // The demo frame and the workspace inside it grow together, from a framed
-      // card to the full width of the window, as you scroll. Transform only.
+      // The workspace grows smoothly into place as it scrolls into view.
       const frame = root.current?.querySelector<HTMLElement>('[data-hero-frame]');
       if (!frame) return;
-      const startScale = () => Math.min(1240, window.innerWidth - 96) / window.innerWidth;
-      gsap.fromTo(frame, { scale: startScale, borderRadius: () => 22 / startScale() }, { scale: 1, borderRadius: 0, ease: 'none', scrollTrigger: { trigger: frame, start: 'top 80%', end: 'top 10%', scrub: .4, invalidateOnRefresh: true } });
+      gsap.fromTo(frame, { scale: .9, y: 48 }, { scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: '.vs-hero-stage', start: 'top 95%', end: 'top 25%', scrub: 1.2 } });
     });
     return () => mm.revert();
   }, { scope: root, dependencies: [motionEnabled], revertOnUpdate: true });

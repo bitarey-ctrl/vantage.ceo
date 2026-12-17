@@ -1667,3 +1667,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** The hero demo frame and the workspace inside it now grow together from card size to full window width on scroll (GSAP ScrollTrigger scale + radius, desktop, motion on, no reduced motion; static card otherwise). Removed the CSS frame-settle animation. Pricing is three packages: 14-day free trial ($0), founding plan ($1,000/month, first 10), Decision Sprint ($1,500 one-time, 3 weeks done with you, first month included); the free decision breakdown is a bonus on each. FAQ explains why the Sprint costs more than a month.
 **Verification:** tsc clean; build passes (fonts stubbed locally); headless Chrome: frame and demo widths grow together (1287/1081 → 1440/1210 px at 1440 wide); 135 links, none broken, no JS errors; no overflow at 390px.
 **Status:** On branch `preview/layout-c-offer` for founder review. Not on main.
+
+## 2026-12-18 — Preview v2: hero demo without dark frame, pricing redesign
+**Files changed:** `src/components/marketing/Landing.tsx`, `src/app/(marketing)/[page]/page.tsx`, `src/app/(marketing)/website.css`, this log.
+**What was done:** Removed the dark frame around the hero demo; the workspace sits on the same textured, fading hero background as the previous live site and grows smoothly into place on scroll (GSAP scale .9→1 with a 48px rise, scrub 1.2; desktop, motion on). Pricing page rebuilt from founder-supplied references in VANTAGE colours: centred hero with pill label, three plan cards (inner price panel, red gradient on the founding plan, full-width CTA, checked features, bonus row), a comparison table, FAQ and a red fade closing band offering the free decision breakdown.
+**Verification:** tsc clean; build passes (fonts stubbed locally); 135 links, none broken, no JS errors; no overflow at 390px; screenshots reviewed.
+**Status:** On branch `preview/layout-c-offer` for founder review. Not on main.
