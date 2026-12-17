@@ -22,7 +22,7 @@ const pages = {
 const plans = [
   { name: 'Free trial', price: '$0', unit: ' / 14 days', forWho: 'Try the full workspace on one real decision.', cta: 'Start free for 14 days', href: '/signup', featured: false, items: ['Full access, no card', 'Company context, signals and Advisor', 'Optional 30-minute setup call', 'Nothing charged automatically'] },
   { name: 'Founding plan', price: '$1,000', unit: ' / month', forWho: 'For the first 10 companies. Price locked while you stay.', cta: 'Start with the free trial', href: '/signup', featured: true, items: ['Everything in VANTAGE', 'Decision record and reviews', 'Direct access to the founder', 'Cancel any time'] },
-  { name: 'Decision Sprint', price: '$1,500', unit: ' one-time', forWho: 'Three weeks on one big decision, done with you.', cta: 'Book a call to start', href: '/book', featured: false, items: ['Framing call to define the decision', 'Written memo: risks, options, what to check', 'Review call and a 30-day check-in', 'First month of the founding plan included'] },
+  { name: 'Guided first month', price: '$1,500', unit: ' first month', forWho: 'Your first month, with the founder working your biggest decision with you.', cta: 'Book a call to start', href: '/book', featured: false, items: ['Everything in the founding plan', 'Framing call to define the decision', 'Written memo: risks, options, what to check', 'Review call, then $1,000 / month or cancel'] },
 ] as const;
 const compare: readonly (readonly [string, boolean | string, boolean | string, boolean | string])[] = [
   ['Company context, signals and Advisor', true, true, true],
@@ -31,8 +31,8 @@ const compare: readonly (readonly [string, boolean | string, boolean | string, b
   ['Setup call with the founder', 'Optional', 'Optional', true],
   ['Direct access to the founder', false, true, true],
   ['Written decision memo', false, false, true],
-  ['Review call and 30-day check-in', false, false, true],
-  ['Length', '14 days', 'Monthly', '3 weeks + 1 month'],
+  ['Review call with the founder', false, false, true],
+  ['Length', '14 days', 'Monthly', '1 month, then monthly'],
 ];
 type PageName = keyof typeof pages;
 function validPage(name: string): name is PageName { return Object.hasOwn(pages, name); }
@@ -92,7 +92,7 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
       <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-pill">Questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
         ['Do I need a card for the trial?', 'No. Sign up with your email or Google account and start. Nothing is charged automatically.'],
         ['What happens when the trial ends?', 'You decide. If VANTAGE is useful, continue on the founding plan. If not, your access ends and you can ask us to delete your data.'],
-        ['Why does the Sprint cost more than a month?', 'Because in the Sprint we do the work with you. You get calls with the founder, a written memo on your decision and a check-in a month later, on top of a month of full access. The founding plan is the workspace on its own.'],
+        ['What is the extra $500 in the guided month for?', 'The founder’s time. The founding plan gives you the workspace. The guided month gives you the same month of the workspace plus the founder working your biggest decision with you: a framing call, a written memo and a review call. After that month you continue at $1,000 or cancel.'],
         ['Is the price per person?', 'No. It is per company. The founding plan is built for the person making the call, usually the founder or CEO.'],
         ['What do I need to share?', 'Start with what your business does, who buys and the decision you’re facing. Add financial detail later, only when a decision needs it.'],
         ['Can I cancel?', 'Yes, any time. There is no long-term contract.'],
