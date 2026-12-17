@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.vantage.ceo"),
   title: { default: "VANTAGE: Decision intelligence for founders and CEOs", template: "%s | VANTAGE" },
   description:
-    "VANTAGE knows your business, connects the outside changes that touch it, and helps you make and record the decision. Decision intelligence for founder-led companies. Free 14-day pilot.",
+    "VANTAGE knows your business, connects the outside changes that touch it, and helps you make and record the decision. Decision intelligence for founder-led companies. Free for 14 days, no card required.",
   openGraph: {
     title: "VANTAGE: Decision intelligence for founders and CEOs",
     description: "VANTAGE knows your business, connects the outside changes that touch it, and helps you make and record the decision.",

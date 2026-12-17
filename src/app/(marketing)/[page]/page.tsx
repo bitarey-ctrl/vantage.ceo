@@ -10,11 +10,13 @@ import { MeetingBooking } from '@/components/marketing/MeetingBooking';
 const pages = {
   product: { title: 'How VANTAGE works', description: 'VANTAGE starts from your business context, connects the outside changes that touch it, and helps you make and record the decision.' },
   'use-cases': { title: 'Who VANTAGE is for', description: 'Decision intelligence for founder-led companies. Pricing, competition, trade, expansion and risk decisions, with illustrative examples.' },
-  pilot: { title: 'The free 14-day pilot', description: 'Try VANTAGE around one real decision with founder-led setup, regular check-ins and an honest feedback exchange. No automatic paid commitment.' },
+  pricing: { title: 'Pricing', description: 'Try VANTAGE free for 14 days, no card required. Then $1,000 a month on the founding plan, locked in for the first 10 companies.' },
   about: { title: 'Our story', description: 'Why VANTAGE exists: help founders and CEOs decide with the full picture and learn honestly from the calls they make.' },
-  trust: { title: 'Sources and AI', description: 'Understand the role of original sources, company context and AI interpretation in VANTAGE. Know what to verify before making a decision.' },
-  book: { title: 'Book a walkthrough · 30 minutes', description: 'A 30-minute VANTAGE walkthrough on Google Meet. Bring one real decision you are weighing and see whether a free pilot fits.' },
-  contact: { title: 'Contact VANTAGE', description: 'Talk to VANTAGE about a pilot, your company’s next decision or a product question.' },
+  trust: { title: 'Trust and security', description: 'What VANTAGE stores, who processes it, how to delete it, and how to read an AI analysis before relying on it.' },
+  privacy: { title: 'Privacy', description: 'How VANTAGE collects, uses and protects your information, in plain language.' },
+  terms: { title: 'Terms of use', description: 'The plain-language terms for using VANTAGE.' },
+  book: { title: 'Book a call · 30 minutes', description: 'A 30-minute call with VANTAGE’s founder on Google Meet. Bring one real decision you are weighing.' },
+  contact: { title: 'Contact VANTAGE', description: 'Talk to VANTAGE about your company’s next decision, pricing or a product question.' },
 } as const;
 type PageName = keyof typeof pages;
 function validPage(name: string): name is PageName { return Object.hasOwn(pages, name); }
@@ -28,7 +30,7 @@ function Intro({ kicker, title, children }: { kicker: string; title: ReactNode; 
   return <section className="vs-container vs-page-hero"><span className="vs-kicker">{kicker}</span><h1>{title}</h1><p>{children}</p></section>;
 }
 function NextStep() {
-  return <section className="vs-closing vs-container"><span className="vs-kicker">A free 14-day feedback pilot</span><h2>Start with the decision<br /><em>you’re facing now.</em></h2><div className="vs-actions"><Link className="vs-button" href="/pilot">Explore the pilot <ArrowUpRight size={17} /></Link><Link className="vs-text-link" href="/book">Book a 30-minute walkthrough <ArrowRight size={17} /></Link></div></section>;
+  return <section className="vs-closing vs-container"><span className="vs-kicker">14 days free · No card required</span><h2>Start with the decision<br /><em>you’re facing now.</em></h2><div className="vs-actions"><Link className="vs-button" href="/signup">Start free for 14 days <ArrowUpRight size={17} /></Link><Link className="vs-text-link" href="/book">Book a 30-minute call <ArrowRight size={17} /></Link></div></section>;
 }
 export default async function PublicPage({ params }: { params: Promise<{ page: string }> }) {
   const { page } = await params;
@@ -47,7 +49,7 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
     </>}
     {page === 'use-cases' && <>
       <Intro kicker="For founders and operating CEOs" title={<>A clearer view of<br /><em>the decisions you carry.</em></>}>You’re responsible for the call. You need to understand what changed, where it affects your business and what to investigate before moving.</Intro>
-      <section className="vs-container vs-page-section vs-reading"><span className="vs-kicker">Who it fits</span><h2>Founder-led companies.<br /><em>Consequential choices.</em></h2><p>Built for founders and operating CEOs of companies of roughly 10–100 people: software businesses, manufacturers, exporters and marketplaces. What matters most is the decision you face, not the industry label.</p><p>Signal coverage is deepest for software today and expanding into manufacturing and trade. Tell us your decision and the sources you rely on, and we’ll confirm fit before starting a pilot.</p></section>
+      <section className="vs-container vs-page-section vs-reading"><span className="vs-kicker">Who it fits</span><h2>Founder-led companies.<br /><em>Consequential choices.</em></h2><p>Built for founders and operating CEOs of companies of roughly 10–100 people: software businesses, manufacturers, exporters and marketplaces. What matters most is the decision you face, not the industry label.</p><p>Signal coverage is deepest for software today and expanding into manufacturing and trade. Tell us your decision and the sources you rely on, and we’ll tell you honestly whether VANTAGE fits.</p></section>
       {[
         ['Trade & tariffs', 'Does a tariff shift change your sourcing plan?', 'A tariff change raises the landed cost of a key input, or of your exports to one market.', 'Check the actual scope and timing, size the exposure across products and buyers, and compare absorbing, repricing or shifting supply before you commit.'],
         ['Product priorities', 'Should this move change your roadmap?', 'A competitor launches a capability your customers have also asked about.', 'Explore how the change relates to your product and customers. Compare a focused validation step with a larger build. Record which assumptions need evidence.'],
@@ -56,16 +58,23 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
         ['Business risk', 'Which change deserves a closer look?', 'A relevant policy, market or supplier change raises a question about your current plan.', 'Examine the source and possible exposure. Capture what is known, what requires specialist advice and when the decision needs review.'],
       ].map(([label, title, change, action]) => <section className="vs-container vs-page-section vs-split" key={label}><div><span className="vs-kicker">{label}</span><h2>{title}</h2></div><div><span className="vs-kicker">An illustrative situation</span><p>{change}</p><p>{action}</p></div></section>)}<NextStep />
     </>}
-    {page === 'pilot' && <>
-      <Intro kicker="14 days · No cost · Founder-led" title={<>One real decision.<br /><em>A better way to weigh it.</em></>}>I’m Bita, founder of VANTAGE. I’ll help you try the product around a decision you’re already facing. In exchange, I want honest feedback about what helped, what was unclear and what you would change.</Intro>
-      <section className="vs-container vs-page-section"><span className="vs-kicker">The feedback rhythm</span><h2>Enough time to learn.<br /><em>Enough contact to help.</em></h2><div className="vs-timeline">{[
-        ['Day 1', 'Set up together', 'A 30-minute conversation about your business and one current decision. We set your context and choose what to examine.'],
-        ['Around day 3', 'An early written check', 'Tell me where you got stuck or what surprised you. You can reach me directly throughout the pilot.'],
-        ['Around day 7', 'Review the first insights', 'A 10-minute conversation to check relevance, challenge weak analysis and adjust the focus.'],
-        ['Day 14', 'Review what changed', 'A 20-minute review of what helped, what missed the mark and whether VANTAGE belongs in your decision process.'],
-      ].map(([day, title, copy]) => <article key={day}><span className="vs-kicker">{day}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
-      <section className="vs-container vs-page-section vs-split"><div><span className="vs-kicker">The exchange</span><h2>Your candour.<br /><em>Our next improvement.</em></h2></div><div><p>The pilot is free. Your feedback helps shape the product and the eventual paid offer. A public review is optional, and I’ll only ask with your permission.</p><p>There is no automatic paid commitment in this invitation. At the final review, we can discuss continued access if it would be useful. We can adjust the review rhythm together.</p></div></section>
-      <section className="vs-closing vs-container"><span className="vs-kicker">Let’s start with your business</span><h2>What decision<br /><em>are you working through?</em></h2><div className="vs-actions"><Link className="vs-button" href="/book">Book a 30-minute pilot conversation <ArrowUpRight size={17} /></Link><Link href="/signup" className="vs-text-link">Create your workspace <ArrowRight size={17} /></Link></div><p className="vs-body" style={{ marginInline: 'auto' }}>Start with a 30-minute conversation with Bita, founder of VANTAGE. Bring your company context and one decision you’re facing. We’ll discuss fit before starting the pilot.</p></section>
+    {page === 'pricing' && <>
+      <Intro kicker="Founding pricing" title={<>Try it free.<br /><em>Pay when it earns its place.</em></>}>Use VANTAGE on a real decision for 14 days, with no card. If it helps you decide better, keep going on the founding plan. If it doesn’t, walk away.</Intro>
+      <section className="vs-container vs-page-section"><div className="vs-workflow vs-plans">{([
+        ['Start here', 'Free decision breakdown', '$0', 'Tell us one decision you’re facing. We send a short written breakdown built from public information: the risks you may be missing, the options and what to check first.', ['One decision', 'Written within a few days', 'No account needed'], 'Request a breakdown', 'mailto:bita@vantage.ceo?subject=Free%20decision%20breakdown&body=Company%20and%20website%3A%20%0AYour%20role%3A%20%0AThe%20decision%20you%E2%80%99re%20facing%3A%20%0AWhen%20you%20need%20to%20decide%3A%20'],
+        ['14 days', 'Free trial', '$0', 'Full access to the workspace. Add your company context, bring one real decision and use everything. Book a setup call with the founder if you want help.', ['Full access, no card', 'Optional 30-minute setup call', 'Nothing charged automatically'], 'Start free for 14 days', '/signup'],
+        ['First 10 companies', 'Founding plan', '$1,000', 'Everything in VANTAGE for your company, at a price that stays locked for as long as you stay subscribed.', ['Company context, signals and Advisor', 'Decision record and reviews', 'Direct access to the founder', 'Cancel any time'], 'Start with the free trial', '/signup'],
+      ] as const).map(([kicker, title, price, copy, items, cta, href], i) => <article key={title} className={i === 2 ? 'vs-plan-featured' : undefined}><div className="vs-step-top">{kicker}</div><h3>{title}</h3><p className="vs-price">{price}{i === 2 && <span> / month</span>}</p><p>{copy}</p><ul className="vs-plan-list">{items.map(item => <li key={item}>{item}</li>)}</ul>{href.startsWith('mailto:') ? <a className="vs-text-link" href={href}>{cta} <ArrowUpRight size={16} /></a> : <Link className={i === 1 ? 'vs-button' : 'vs-text-link'} href={href}>{cta} <ArrowUpRight size={16} /></Link>}</article>)}</div>
+      <p className="vs-note">Paid billing isn’t switched on yet. When your trial ends, you choose whether to continue. Nothing is charged without your say.</p></section>
+      <section className="vs-container vs-page-section vs-split"><div><span className="vs-kicker">Why this price</span><h2>Less than one<br /><em>wrong decision.</em></h2></div><div><p>A strategy consultant charges five figures for a single review. A wrong hire, market or pricing change can cost far more. VANTAGE costs less than either and stays with you across every decision, not just one.</p><p>The founding price is for the first 10 companies. It won’t go up for you as long as you stay.</p></div></section>
+      <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-kicker">Pricing questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
+        ['Do I need a card for the trial?', 'No. Sign up with your email or Google account and start. Nothing is charged automatically.'],
+        ['What happens when the trial ends?', 'You decide. If VANTAGE is useful, continue on the founding plan. If not, your access ends and you can ask us to delete your data.'],
+        ['Is the price per person?', 'No. It is per company. The founding plan is built for the person making the call, usually the founder or CEO.'],
+        ['What do I need to share?', 'Start with what your business does, who buys and the decision you’re facing. Add financial detail later, only when a decision needs it.'],
+        ['Can I cancel?', 'Yes, any time. There is no long-term contract.'],
+      ].map(([q, a]) => <details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>
+      <NextStep />
     </>}
     {page === 'about' && <>
       <Intro kicker="Our story" title={<>How does a CEO know<br /><em>the decision was right?</em></>}>VANTAGE started with that question. Before the fact, no one can know for certain. But you can decide with the full picture, and learn honestly after. We built VANTAGE for both.</Intro>
@@ -76,22 +85,52 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
         ['Your context matters', 'Understand the business behind the question. The same signal can lead to different choices.'],
         ['You make the call', 'Surface possibilities and challenge assumptions. The decision and judgement remain yours.'],
       ].map(([title, copy], i) => <article key={title}><div className="vs-step-top">0{i + 1}</div><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
-      <section className="vs-container vs-page-section vs-reading"><h2>Clarity is a practice.</h2><p>A useful analysis should help you ask a better question, inspect the evidence and make a considered call. That is the standard we want VANTAGE to earn—one decision at a time.</p><Link href="/pilot" className="vs-text-link">Help shape it in a free pilot <ArrowRight size={16} /></Link></section><NextStep />
+      <section className="vs-container vs-page-section vs-reading"><h2>Clarity is a practice.</h2><p>A useful analysis should help you ask a better question, inspect the evidence and make a considered call. That is the standard we want VANTAGE to earn—one decision at a time.</p><Link href="/signup" className="vs-text-link">Try it free for 14 days <ArrowRight size={16} /></Link></section><NextStep />
     </>}
     {page === 'trust' && <>
-      <Intro kicker="Sources, context and AI" title={<>Keep the evidence close.<br /><em>Keep your judgement closer.</em></>}>Understand how to read a VANTAGE analysis and what to verify before relying on it for a significant decision.</Intro>
+      <Intro kicker="Trust and security" title={<>Your business stays yours.<br /><em>Your judgement stays in charge.</em></>}>What VANTAGE stores, who processes it, how to remove it, and how to read an AI analysis before you rely on it.</Intro>
+      <section className="vs-container vs-page-section"><span className="vs-kicker">Your data at a glance</span><div className="vs-workflow">{[
+        ['Share only what a decision needs', 'Start with what you sell, who buys and the decision in front of you. Add financial detail later, when a decision calls for it. Keep passwords and private customer records out.'],
+        ['Never sold, never used to train AI', 'We don’t sell your information. VANTAGE uses Anthropic’s commercial API, which does not train its models on your inputs.'],
+        ['Delete it when you want', 'Email bita@vantage.ceo and we delete your account and company data. You can also ask for a copy of what we hold.'],
+      ].map(([title, copy], i) => <article key={title}><div className="vs-step-top">0{i + 1}</div><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
       {[
-        ['Original sources', 'Go back to what actually changed.', 'Signals can come from news providers and publisher feeds. Open the original source, check when it was published and confirm that the article supports the claim. A source link helps you inspect an analysis; it does not guarantee the source is correct.'],
-        ['AI interpretation', 'Examine the reasoning.', 'VANTAGE uses AI to relate information to your saved company context and explore possible consequences. AI can misunderstand a source, miss context or produce an unsupported claim. Treat recommendations and blind spots as questions to investigate.'],
-        ['Your company context', 'Give the analysis a sound starting point.', 'Use accurate product, customer, competitor and priority information. Review it when your business changes. Start a pilot with the context needed for your decision, and avoid adding sensitive customer records or secrets.'],
-        ['Company review', 'Ask about data handling before sharing more.', 'If your company requires a security or privacy review, contact Bita before entering confidential information. Ask for the current data-handling details and confirm that they meet your requirements. This page explains the decision workflow; it is not a security certification or a contractual privacy policy.'],
+        ['Who processes your data', 'A short list of trusted providers.', 'VANTAGE runs on Vercel (hosting) and Supabase (database and sign-in). AI analysis is processed by Anthropic. Account emails are sent through Resend. If you sign in with Google, Google confirms who you are. Each provider only receives what it needs to do its job.'],
+        ['How it’s protected', 'Sensible basics, stated plainly.', 'Traffic to VANTAGE is encrypted (HTTPS). Data is stored with our database provider, encrypted at rest. Each account can only see its own company data. We are a young company and do not hold a formal certification such as SOC 2 yet. If your company needs a security review, contact us before sharing confidential information.'],
+        ['Original sources', 'Go back to what actually changed.', 'Signals come from news providers and publisher feeds. Open the original source, check when it was published and confirm that it supports the claim. A source link helps you inspect an analysis; it doesn’t guarantee the source is right.'],
+        ['AI interpretation', 'Examine the reasoning.', 'VANTAGE uses AI to relate information to your company context and explore possible consequences. AI can misread a source, miss context or make an unsupported claim. Treat recommendations and blind spots as questions to check. You make the call.'],
       ].map(([label, title, body]) => <section className="vs-container vs-page-section vs-reading" key={label}><span className="vs-kicker">{label}</span><h2>{title}</h2><p>{body}</p></section>)}
-      <section className="vs-closing vs-container"><h2>A question about<br /><em>the evidence or your data?</em></h2><Link href="/contact" className="vs-button">Contact us <ArrowUpRight size={17} /></Link></section>
+      <section className="vs-container vs-page-section vs-reading"><p>Read the full <Link href="/privacy">privacy notice</Link> and <Link href="/terms">terms of use</Link>.</p></section>
+      <section className="vs-closing vs-container"><h2>A question about<br /><em>your data?</em></h2><div className="vs-actions"><Link href="/contact" className="vs-button">Contact us <ArrowUpRight size={17} /></Link><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowRight size={17} /></Link></div></section>
+    </>}
+    {page === 'privacy' && <>
+      <Intro kicker="Privacy notice · Last updated 18 December 2026" title={<>Your information,<br /><em>in plain language.</em></>}>This notice explains what VANTAGE collects, why, and the choices you have. Questions go to bita@vantage.ceo.</Intro>
+      {[
+        ['What we collect', 'Your account details (name, email and how you sign in). The company context you add, such as what you sell, your customers, goals, risks, competitors and decisions. What you write to Advisor. Basic usage events, such as which pages you open, so we can improve the product. If you book a call, the details you give the booking form.'],
+        ['Why we use it', 'To run your workspace, connect outside changes to your business, answer your questions in Advisor, keep your decision record, send account emails and improve VANTAGE. We don’t sell your information or use it for advertising.'],
+        ['Who processes it', 'Vercel hosts the site. Supabase stores your data and handles sign-in. Anthropic processes AI requests and does not train its models on them. Resend sends account emails. Google handles Google sign-in and call bookings. News providers receive search terms, such as industry or competitor names, to find relevant signals.'],
+        ['How long we keep it', 'While your account is active. When you ask us to delete your account, we delete your account and company data, except anything we must keep by law.'],
+        ['Your choices', 'You can update your company context at any time, ask for a copy of your data, or ask us to delete it. Email bita@vantage.ceo and we’ll respond within 30 days.'],
+        ['Changes', 'If this notice changes in a meaningful way, we’ll update the date above and tell active users by email.'],
+      ].map(([title, body]) => <section className="vs-container vs-page-section vs-reading" key={title}><h2>{title}</h2><p>{body}</p></section>)}
+    </>}
+    {page === 'terms' && <>
+      <Intro kicker="Terms of use · Last updated 18 December 2026" title={<>The rules,<br /><em>kept short.</em></>}>By creating an account or using VANTAGE, you agree to these terms. Questions go to bita@vantage.ceo.</Intro>
+      {[
+        ['The service', 'VANTAGE is a decision-support workspace. It connects outside changes to your business context and helps you think through choices. It is not legal, financial, tax or investment advice. Decisions, and their consequences, remain yours.'],
+        ['Trial and pricing', 'New accounts get a 14-day free trial with no card required. After the trial, continued use is on the plan and price shown on the pricing page. Nothing is charged without your agreement, and you can cancel any time.'],
+        ['Your account', 'Keep your login details private and give accurate information. You are responsible for what happens under your account. Don’t upload content you don’t have the right to share.'],
+        ['Fair use', 'Don’t misuse the service: no attempts to break security, overload the system, scrape it or resell it.'],
+        ['Your content', 'Your company context and decisions belong to you. You give us permission to process them only to run VANTAGE for you, as described in the privacy notice.'],
+        ['AI output', 'AI analysis can be wrong or incomplete. Check original sources and verify important claims before acting on them.'],
+        ['Availability and liability', 'We work to keep VANTAGE available and accurate but can’t promise it will always be error-free. To the extent the law allows, our liability is limited to the amount you paid us in the 12 months before a claim.'],
+        ['Ending use', 'You can stop at any time and ask us to delete your data. We may suspend accounts that break these terms.'],
+      ].map(([title, body]) => <section className="vs-container vs-page-section vs-reading" key={title}><h2>{title}</h2><p>{body}</p></section>)}
     </>}
     {page === 'book' && <MeetingBooking bookingUrl={process.env.NEXT_PUBLIC_VANTAGE_BOOKING_URL || 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2ofkTSyqOlugiB54pmbn74qfP1AVI6qbn2kMtEimJDM7e6lnhWIBI1nYKebqWdFtZjDJAI7GQH?gv=true'} />}
     {page === 'contact' && <>
       <Intro kicker="Direct access to the founder" title={<>Let’s talk about<br /><em>your next decision.</em></>}>Tell me what you’re building, what changed and which decision you’re weighing. I’ll help you see whether VANTAGE fits.</Intro>
-      <section className="vs-container vs-page-section vs-split"><div><span className="vs-kicker">Bita · Founder, VANTAGE</span><h2>A real conversation.<br /><em>Start here.</em></h2><Link href="/book" className="vs-button">Book a 30-minute conversation <ArrowUpRight size={17} /></Link><a href="mailto:bita@vantage.ceo?subject=VANTAGE%20conversation" className="vs-text-link">bita@vantage.ceo <ArrowUpRight size={17} /></a></div><div><h3>A useful first message</h3><p>Your company and role. One decision you’re facing. The market or competitor change behind it. That’s enough to start.</p><p>For an existing account, include the page where you’re stuck and what you expected to happen. Please keep passwords and private customer data out of your message.</p><Link href="/pilot" className="vs-text-link">Read about the 14-day pilot <ArrowRight size={16} /></Link></div></section>
+      <section className="vs-container vs-page-section vs-split"><div><span className="vs-kicker">Bita · Founder, VANTAGE</span><h2>A real conversation.<br /><em>Start here.</em></h2><Link href="/book" className="vs-button">Book a 30-minute conversation <ArrowUpRight size={17} /></Link><a href="mailto:bita@vantage.ceo?subject=VANTAGE%20conversation" className="vs-text-link">bita@vantage.ceo <ArrowUpRight size={17} /></a></div><div><h3>A useful first message</h3><p>Your company and role. One decision you’re facing. The market or competitor change behind it. That’s enough to start.</p><p>For an existing account, include the page where you’re stuck and what you expected to happen. Please keep passwords and private customer data out of your message.</p><Link href="/pricing" className="vs-text-link">See pricing and the free trial <ArrowRight size={16} /></Link></div></section>
     </>}
   </main>;
 }
