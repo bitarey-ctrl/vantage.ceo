@@ -726,3 +726,88 @@
 .vsite .vs-why>.vs-note strong { color:var(--foreground); font-weight:600; }
 @media (max-width:860px) { .vsite .vs-why { padding-block:72px; } .vsite .vs-why h2 { font-size:38px; } }
 @media (max-width:600px) { .vsite .vs-why h2 { font-size:32px; } }
+
+/* ---- Hero (Nov 2026): left-aligned question, full-width demo stage below ---- */
+/* Copy stays left-aligned for scanning. The demo sits in a fixed, centred dark
+   frame. Motion is CSS scroll-driven (no scroll JS): the frame rises and settles
+   into place as it enters, and the headline row drifts up and softens as it
+   leaves. Only transform and opacity animate, so scrolling never triggers layout.
+   Browsers without scroll-driven animations get the same frame, static. */
+.vsite .vs-hero2 { position:relative; z-index:1; max-width:1240px; padding-block:150px 64px; }
+.vsite .vs-hero2 .vs-kicker { margin-bottom:28px; }
+.vsite .vs-hero2-row { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:64px; align-items:end; }
+.vsite .vs-hero2 h1 { font-size:clamp(52px,6.6vw,96px); line-height:1; letter-spacing:-.06em; }
+.vsite .vs-hero2 h1>span:not(.vs-heading-word) { font-weight:400; }
+.vsite .vs-hero2-side { padding-bottom:6px; }
+.vsite .vs-hero2-side>p { max-width:460px; margin:0 0 28px; font-size:17.6px; font-weight:450; line-height:1.4; letter-spacing:-.015em; color:var(--foreground); }
+.vsite .vs-hero2-side .vs-hero-note { margin-top:16px; }
+.vsite .vs-hero-stage { position:relative; z-index:1; padding-bottom:56px; }
+.vsite .vs-hero-field { view-timeline:--vs-hero block; }
+.vsite .vs-hero-stage { view-timeline:--vs-stage block; }
+.vsite .vs-hero-frame { position:relative; width:min(1240px,calc(100% - 64px)); margin-inline:auto; padding:44px 40px 26px; border-radius:22px; background:var(--vs-ink); box-shadow:0 1px 0 color-mix(in srgb,var(--vs-shine) 6%,transparent) inset,0 2px 6px color-mix(in srgb,var(--vs-frame-shadow) 8%,transparent),0 36px 90px -24px color-mix(in srgb,var(--vs-frame-shadow) 32%,transparent); transform-origin:50% 0; }
+.vsite[data-theme=night] .vs-hero-frame { background:var(--depth-1); border:1px solid var(--border); }
+.vsite .vs-hero-frame .vs-product-demo { max-width:1040px; margin-inline:auto; }
+.vsite .vs-hero-frame .vx-app { max-width:none; margin-inline:auto; font-size:13.5px; }
+.vsite .vs-hero-frame .vs-demo-caption { position:static; max-width:none; margin-top:14px; color:var(--vs-quiet); text-align:center; }
+@media (max-width:1100px) {
+  .vsite .vs-hero2 { padding-block:120px 48px; }
+  .vsite .vs-hero2-row { gap:40px; }
+  .vsite .vs-hero-frame { width:calc(100% - 48px); padding:36px 20px 22px; }
+}
+@media (max-width:860px) {
+  .vsite .vs-hero2 { padding-block:72px 32px; max-width:650px; }
+  .vsite .vs-hero2-row { grid-template-columns:1fr; gap:24px; }
+  .vsite .vs-hero2 h1 { font-size:56px; }
+  .vsite .vs-hero-frame { width:calc(100% - 32px); padding:16px 10px 12px; border-radius:16px; }
+}
+@media (max-width:600px) {
+  .vsite .vs-hero2 { padding-block:64px 24px; }
+  .vsite .vs-hero2 h1 { font-size:44px; line-height:1.05; }
+  .vsite .vs-hero2-side>p { font-size:15px; line-height:1.55; }
+  .vsite .vs-hero-frame { width:calc(100% - 20px); padding:10px 6px; border-radius:14px; }
+}
+
+/* ---- Decision guides + use-case anchors ---- */
+.vsite .vs-page-section[id] { scroll-margin-top:110px; }
+.vsite .vs-guide-back { display:inline-flex; margin-bottom:28px; }
+.vsite .vs-guide ul { list-style:disc; padding-left:1.25em; margin-block:12px 4px; }
+.vsite .vs-guide li { margin-block:8px; line-height:1.6; }
+.vsite .vs-guide li::marker { color:var(--brand-accent); }
+.vsite .vs-guide .vs-button { margin-top:20px; }
+
+/* Scroll-driven hero motion: desktop only, motion on, and only where supported.
+   [data-motion=on] follows the page's Pause motion control. */
+@keyframes vs-copy-drift { to { transform:translate3d(0,-56px,0); opacity:.35; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+    .vsite .vs-hero-field[data-motion=on] .vs-hero2-row { animation:vs-copy-drift linear both; animation-timeline:--vs-hero; animation-range:exit 0% exit 38%; }
+  }
+}
+
+/* ---- Secondary "talk first" link under the hero actions ---- */
+.vsite .vs-hero-book { display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:13px; color:var(--muted-foreground); text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb,currentColor 35%,transparent); }
+.vsite .vs-hero-book:hover { color:var(--foreground); }
+.vsite .vs-pilot-fine a, .vsite .vs-pilot-schedule a { text-decoration:underline; text-underline-offset:3px; }
+
+/* ---- Pricing plans ---- */
+.vsite .vs-plans article { display:flex; flex-direction:column; }
+.vsite .vs-plans .vs-price { margin:6px 0 4px; font-size:44px; font-weight:600; line-height:1; letter-spacing:-.05em; color:var(--foreground); }
+.vsite .vs-plans .vs-price span { margin-left:4px; font-size:15px; font-weight:450; letter-spacing:-.01em; color:var(--muted-foreground); }
+.vsite .vs-plan-list { margin:14px 0 22px; padding:0; list-style:none; }
+.vsite .vs-plan-list li { position:relative; margin-block:7px; padding-left:18px; font-size:14px; line-height:1.45; }
+.vsite .vs-plan-list li::before { content:''; position:absolute; left:0; top:.55em; width:6px; height:6px; border-radius:50%; background:var(--brand-accent); }
+.vsite .vs-plans article > .vs-button, .vsite .vs-plans article > .vs-text-link { align-self:flex-start; }
+.vsite .vs-plans .vs-plan-featured { border-top:2px solid var(--brand-accent); }
+.vsite .vs-reading p a { text-decoration:underline; text-underline-offset:3px; }
+
+/* ---- Hero demo zoom (Dec 2026) ----
+   With motion on, the frame is laid out at full window width and GSAP scales it
+   (frame and workspace together) from card size up to full width on scroll.
+   With motion off or reduced motion, the static card above applies. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+  .vsite .vs-hero-field[data-motion=on] .vs-hero-frame { width:100%; padding:56px 0 30px; will-change:transform; }
+  .vsite .vs-hero-field[data-motion=on] .vs-hero-frame .vs-product-demo { width:84%; max-width:1320px; }
+}
+.vsite .vs-plan-bonus { margin:auto 0 22px; padding:10px 12px; border-radius:10px; font-size:13px; line-height:1.4; background:color-mix(in srgb,var(--brand-accent) 7%,transparent); }
+.vsite .vs-plan-bonus strong { color:var(--brand-accent); font-weight:600; }
+.vsite .vs-note a { text-decoration:underline; text-underline-offset:3px; }
