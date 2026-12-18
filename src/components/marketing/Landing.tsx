@@ -72,28 +72,29 @@ export function Landing() {
       gsap.from('[data-source-card]', { x: i => (i - 1) * 35, y: i => 28 + i * 18, rotation: i => (i - 1) * 5, stagger: .08, scrollTrigger: { trigger: '.vs-signal-scene', start: 'top 90%', end: 'center 55%', scrub: 1 } });
     });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 861px)', () => {
-      // Pin the stage: the framed workspace grows to fill the screen, holds,
-      // then shrinks back to where it was as you keep scrolling.
+      // The stage is tall and its inner frame is sticky (no pinning, so the page
+      // never locks). Lenis smooths the scroll; the card opens to fill the screen,
+      // holds, then closes back.
       const stage = root.current?.querySelector<HTMLElement>('.vs-hero-stage');
       const frame = root.current?.querySelector<HTMLElement>('[data-hero-frame]');
       if (!stage || !frame) return;
+      // Scale that makes the card fill the screen (laid out at card size, so it
+      // rests crisp; transform only while moving).
       const fill = () => {
-        const r = frame.getBoundingClientRect();
-        const w = r.width / (Number(gsap.getProperty(frame, 'scale')) || 1);
-        const h = r.height / (Number(gsap.getProperty(frame, 'scale')) || 1);
-        return Math.min(window.innerWidth / w, window.innerHeight / h);
+        const w = frame.offsetWidth, h = frame.offsetHeight;
+        return Math.min(window.innerWidth / w, (window.innerHeight - 16) / h);
       };
-      gsap.timeline({ scrollTrigger: { trigger: stage, start: 'center center', end: '+=140%', pin: true, scrub: 1, invalidateOnRefresh: true } })
-        .to(frame, { scale: fill, borderRadius: 0, ease: 'power2.inOut', duration: .4 })
-        .to(frame, { duration: .25 })
-        .to(frame, { scale: 1, borderRadius: 20, ease: 'power2.inOut', duration: .35 });
+      gsap.timeline({ defaults: { ease: 'power1.inOut' }, scrollTrigger: { trigger: stage, start: 'top 60%', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+        .to(frame, { scale: fill, borderRadius: 0, duration: .4 })
+        .to(frame, { duration: .3 })
+        .to(frame, { scale: 1, borderRadius: 20, duration: .3 });
     });
     return () => mm.revert();
   }, { scope: root, dependencies: [motionEnabled], revertOnUpdate: true });
   return <main id="main" ref={root}>
     <section className="vs-hero-field vs-texture-field" data-motion={motionEnabled ? 'on' : 'off'}>
       <div className="vs-hero2 vs-container" data-hero-copy><span className="vs-kicker"><i className="vs-dot" />AI strategic advisor · For founders &amp; CEOs</span><div className="vs-hero2-row"><h1>Are you making<br /><span>the right call?</span></h1><div className="vs-hero2-side"><p>Most founders find out months later. VANTAGE learns how your company works, connects what’s changing inside it with what’s changing around it, and shows you what needs your attention before you commit.</p><div className="vs-actions"><Link className="vs-button" href={SIGNUP_HREF}>Start free for 14 days <ArrowUpRight size={16} aria-hidden="true" /></Link><a className="vs-text-link" href="#product-demo">See it on a real decision <ArrowRight size={16} aria-hidden="true" /></a></div><span className="vs-hero-note">14 days free. No card required.</span><Link className="vs-hero-book" href="/book">Prefer to talk first? Book a 30-minute call <ArrowRight size={14} aria-hidden="true" /></Link></div></div></div>
-      <div className="vs-hero-stage"><div className="vs-hero-frame" data-hero-frame><ProductDemo /></div></div>
+      <div className="vs-hero-stage"><div className="vs-hero-sticky"><div className="vs-hero-frame" data-hero-frame><ProductDemo /></div></div></div>
       <div className="vs-hero-base vs-container"><span>For founders and operating CEOs.<br /><strong>Built around the decisions you carry.</strong></span><div className="vs-hero-topics"><span>Your context</span><span>Outside change</span><span>The decision</span><span>The record</span></div><button className="vs-motion-control" aria-pressed={!motionEnabled} onClick={() => setMotionEnabled(v => !v)}>{motionEnabled ? <Pause size={12} /> : <Play size={12} />}{motionEnabled ? 'Pause motion' : 'Play motion'}</button></div>
     </section>
 
@@ -118,7 +119,7 @@ export function Landing() {
       ['04', 'Business risk', 'What needs my attention now?'],
     ].map(([number, label, question]) => <Link href="/use-cases" key={label}><span className="vs-micro">{number} / {label}</span><span>{question}</span><ArrowUpRight size={19} aria-hidden="true" /></Link>)}</div></div></section>
 
-    <section className="vs-pilot-band vs-texture-field"><div className="vs-container vs-pilot-card" data-reveal><div className="vs-pilot-copy"><span className="vs-kicker">An invitation from the founder</span><h2>Bring a real decision.<br />Let’s make it clearer.</h2><p>I’m Bita, founder of VANTAGE. Try it free for 14 days on a decision you’re facing now. If you want, I’ll help you set it up and stay close while you use it. Tell me honestly what helped and what didn’t.</p><Link href={SIGNUP_HREF} className="vs-button">Start free for 14 days <ArrowUpRight size={16} /></Link><span className="vs-pilot-fine">No card required. <Link href="/book">Or book a 30-minute call first.</Link></span></div><div className="vs-pilot-schedule"><span className="vs-pilot-number">14<span>days free,<br />full access</span></span><div><p><span>Free</span>14-day trial, no card</p><p><span>Then</span>{FOUNDING_PRICE} / month, founding price</p><p><span>Locked</span>For the first 10 companies</p><p><span>Or</span>Guided first month, $1,500</p></div><span>Cancel any time.<br /><Link href="/pricing">See pricing and what’s included</Link></span></div></div></section>
+    <section className="vs-pilot-band vs-texture-field"><div className="vs-container vs-pilot-card" data-reveal><div className="vs-pilot-copy"><span className="vs-kicker">An invitation from the founder</span><h2>Bring a real decision.<br />Let’s make it clearer.</h2><p>I’m Bita, founder of VANTAGE. Try it free for 14 days on a decision you’re facing now. If you want, I’ll help you set it up and stay close while you use it. Tell me honestly what helped and what didn’t.</p><Link href={SIGNUP_HREF} className="vs-button">Start free for 14 days <ArrowUpRight size={16} /></Link><span className="vs-pilot-fine">No card required. <Link href="/book">Or book a 30-minute call first.</Link></span></div><div className="vs-pilot-schedule"><span className="vs-pilot-number">14<span>days free,<br />full access</span></span><div><p><span>Free</span>14-day trial, no card</p><p><span>Then</span>{FOUNDING_PRICE} / month, one guided decision included</p><p><span>Locked</span>For the first 10 companies</p><p><span>Or</span>One decision, $750</p></div><span>Cancel any time.<br /><Link href="/pricing">See pricing and what’s included</Link></span></div></div></section>
 
     <section className="vs-section vs-container vs-faq-layout"><div data-reveal><span className="vs-kicker">A few useful answers</span><h2>Good questions.<br />Straight answers.</h2><Link href="/pricing" className="vs-text-link">See pricing <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
     <section className="vs-closing"><div className="vs-container"><span className="vs-kicker">Command the signal. Eliminate the noise.</span><h2>Every decision,<br />seen whole.</h2><div className="vs-actions"><Link href={SIGNUP_HREF} className="vs-button">Start free for 14 days <ArrowUpRight size={16} /></Link><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowRight size={16} /></Link></div></div></section>

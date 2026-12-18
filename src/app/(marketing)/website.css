@@ -800,7 +800,6 @@
 .vsite .vs-hero-frame .vs-product-demo { max-width:none; width:100%; }
 .vsite .vs-hero-frame .vx-app { border-radius:13px; overflow:hidden; }
 .vsite .vs-hero-frame .vs-demo-caption { display:none; } /* "Fictional example workspace" already labels the demo */
-.vsite .vs-hero-stage { display:flex; flex-direction:column; justify-content:center; }
 @media (max-width:860px) { .vsite .vs-hero-frame { width:calc(100% - 32px); padding:6px; border-radius:16px; } }
 @media (max-width:600px) { .vsite .vs-hero-frame { width:calc(100% - 20px); padding:5px; border-radius:14px; } }
 .vsite .vs-note a { text-decoration:underline; text-underline-offset:3px; }
@@ -866,4 +865,10 @@
   .vsite .vs-compare-table { overflow-x:auto; }
   .vsite .vs-compare-row { min-width:620px; }
   .vsite .vs-pricing-band { padding-block:90px 80px; }
+}
+
+/* Desktop, motion on: tall stage with a sticky full-screen frame (see Landing.tsx). */
+@media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+  .vsite .vs-hero-field[data-motion=on] .vs-hero-stage { height:280vh; padding-bottom:0; }
+  .vsite .vs-hero-field[data-motion=on] .vs-hero-sticky { position:sticky; top:0; display:grid; place-items:center; height:100vh; overflow:hidden; }
 }

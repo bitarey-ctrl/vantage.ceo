@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
 import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { SmoothScroll } from "@/components/marketing/SmoothScroll";
 import "./website.css";
 
 const display = Inter_Tight({
@@ -28,5 +29,5 @@ export const viewport: Viewport = { themeColor: "#fbfbfb" };
 export default function MarketingLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <div className={display.variable}><MarketingShell>{children}</MarketingShell></div>;
+  return <div className={display.variable}><SmoothScroll><MarketingShell>{children}</MarketingShell></SmoothScroll></div>;
 }
