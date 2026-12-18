@@ -1685,3 +1685,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Replaced the pinned zoom with a tall stage and a CSS-sticky frame (no ScrollTrigger pin, so the page never locks), smoothed by Lenis. The card opens to fill the screen, holds, then closes back; laid out at card size so text rests crisp. Final pricing: Free trial (14 days, no card); Founding plan $1,000/month including one guided decision every month (call, written memo, review); Decision Review $750 one-time, credited to the first month if the customer joins within 14 days. Free decision breakdown stays a bonus on each. Comparison table, FAQ and homepage band updated.
 **Verification:** tsc clean; build passes (fonts stubbed locally); frame measured 1080 → 1440 px (held over ~500 px of scroll) → 1080 px; 135 links, none broken, no JS errors; no overflow at 390px.
 **Status:** On branch `preview/layout-c-offer` for founder review. Not on main.
+
+## 2026-12-18 — Published preview to production
+**Files changed:** this log; dark-mode price panel fix in `src/app/(marketing)/website.css`.
+**What was done:** Founder approved preview v4. Fixed dark-mode price panels (they matched the card background). Fast-forwarded `main` to `preview/layout-c-offer`, which deploys to vantage.ceo.
+**Verification:** Dark and light mode screenshots of home and pricing reviewed; 135 links, none broken.
+**Status:** LIVE.
