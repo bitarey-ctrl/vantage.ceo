@@ -10,7 +10,7 @@ import { MeetingBooking } from '@/components/marketing/MeetingBooking';
 const pages = {
   product: { title: 'How VANTAGE works', description: 'VANTAGE starts from your business context, connects the outside changes that touch it, and helps you make and record the decision.' },
   'use-cases': { title: 'Who VANTAGE is for', description: 'Decision intelligence for founder-led companies. Pricing, competition, trade, expansion and risk decisions, with illustrative examples.' },
-  pricing: { title: 'Pricing', description: 'One plan: the VANTAGE Retainer, $1,000 a month or $9,600 a year. 30-day money-back guarantee.' },
+  pricing: { title: 'Pricing', description: 'Start with one month for $1,000, money-back guaranteed. Then $1,000 a month, or $9,600 a year upfront.' },
   about: { title: 'Our story', description: 'Why VANTAGE exists: help founders and CEOs decide with the full picture and learn honestly from the calls they make.' },
   trust: { title: 'Trust and security', description: 'What VANTAGE stores, who processes it, how to delete it, and how to read an AI analysis before relying on it.' },
   privacy: { title: 'Privacy', description: 'How VANTAGE collects, uses and protects your information, in plain language.' },
@@ -19,11 +19,7 @@ const pages = {
   contact: { title: 'Contact VANTAGE', description: 'Talk to VANTAGE about your company’s next decision, pricing or a product question.' },
 } as const;
 
-const RETAINER = {
-  name: 'VANTAGE Retainer', price: '$1,000', unit: ' / month', annual: 'or $9,600 a year, billed upfront. Save 20%.',
-  forWho: 'Everything VANTAGE does, for one company. Built for the person making the call.',
-  items: ['Continuous business context tracking', 'External signals on regulation, competitors and costs, refreshed automatically every day and on demand whenever you want', 'Unlimited strategic decision stress-testing', 'Your decision record, with the reasoning kept', 'Monthly plan: cancel any time'],
-} as const;
+const INCLUDED = ['Continuous business context tracking', 'External signals on regulation, competitors and costs, refreshed automatically every day and on demand whenever you want', 'Unlimited strategic decision stress-testing', 'Your decision record, with the reasoning kept'] as const;
 const GUARANTEE = 'If VANTAGE doesn’t surface a critical blind spot in your first recorded strategic decision, we refund 100% of your fee after a 15-minute offboarding review.';
 type PageName = keyof typeof pages;
 function validPage(name: string): name is PageName { return Object.hasOwn(pages, name); }
@@ -66,24 +62,21 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
       ].map(([label, title, change, action]) => <section className="vs-container vs-page-section vs-split" key={label}><div><span className="vs-kicker">{label}</span><h2>{title}</h2></div><div><span className="vs-kicker">An illustrative situation</span><p>{change}</p><p>{action}</p></div></section>)}<NextStep />
     </>}
     {page === 'pricing' && <>
-      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>One plan.<br /><em>Your money back if it misses.</em></h1><p>Everything VANTAGE does, for one price per company. If it doesn’t find a critical blind spot in your first recorded decision, you get a full refund.</p></section>
-      <section className="vs-container vs-pricing-grid vs-pricing-single"><article className="vs-pcard vs-pcard-featured">
-        <div className="vs-pcard-head"><span className="vs-pill">{RETAINER.name}</span><p className="vs-pcard-price">{RETAINER.price}<span>{RETAINER.unit}</span></p><p className="vs-pcard-annual">{RETAINER.annual}</p></div>
-        <p className="vs-pcard-for">{RETAINER.forWho}</p>
-        <Link className="vs-pcard-cta vs-pcard-cta-red" href="/book">Book a call to start <ArrowUpRight size={15} aria-hidden="true" /></Link>
-        <ul className="vs-pcard-list">{RETAINER.items.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul>
-        <p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p>
-      </article>
-      <article className="vs-pcard vs-guarantee"><div className="vs-pcard-head"><span className="vs-pill">The guarantee</span><p className="vs-pcard-price">30 days<span> money-back</span></p></div>
-        <p className="vs-guarantee-copy">{GUARANTEE}</p>
-        <ol className="vs-guarantee-steps"><li><strong>Record one real decision</strong> in your first 30 days.</li><li><strong>VANTAGE stress-tests it</strong> against your context and what’s changing around you.</li><li><strong>No critical blind spot?</strong> Tell us. After a 15-minute offboarding review, you get 100% of your fee back.</li></ol>
+      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>Start with one month.<br /><em>Keep going if it works.</em></h1><p>Your first month is $1,000 and fully refundable if VANTAGE doesn’t find a critical blind spot in your first recorded decision. After that, stay monthly or pay for the year and save 20%.</p></section>
+      <section className="vs-container vs-journey"><article className="vs-pcard vs-pcard-featured">
+        <div className="vs-pcard-head vs-journey-head"><span className="vs-pill">VANTAGE Retainer</span><p className="vs-pcard-price">$1,000<span> to start</span></p><p className="vs-pcard-annual">One plan. Everything included. First month money-back guaranteed.</p></div>
+        <ol className="vs-journey-steps">
+          <li><span className="vs-journey-num">01</span><div><span className="vs-kicker">First 30 days</span><h3>$1,000, money-back guaranteed</h3><p>We set up your workspace together and you record your first strategic decision. No critical blind spot? You get 100% of your fee back after a 15-minute offboarding review.</p></div></li>
+          <li><span className="vs-journey-num">02</span><div><span className="vs-kicker">It works? Choose how to continue</span><div className="vs-journey-options"><div><strong>$1,000<small> / month</small></strong><p>Cancel any time.</p></div><span className="vs-journey-or">or</span><div><strong>$9,600<small> / year</small></strong><p>Paid upfront. Save 20%.</p></div></div></div></li>
+        </ol>
+        <div className="vs-journey-foot"><ul className="vs-pcard-list">{INCLUDED.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul><div className="vs-journey-cta"><Link className="vs-pcard-cta vs-pcard-cta-red" href="/book">Book a call to start <ArrowUpRight size={15} aria-hidden="true" /></Link><p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p></div></div>
       </article></section>
       <p className="vs-container vs-pricing-fine">Online card payment isn’t switched on yet. We arrange payment after your call, so nothing is charged without you agreeing first.</p>
       <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-pill">Questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
-        ['How do I start?', 'Book a 30-minute call and bring one decision you’re facing. If VANTAGE fits, we set up your workspace together and you start on the retainer.'],
+        ['How do I start?', 'Book a 30-minute call and bring one decision you’re facing. If VANTAGE fits, you pay $1,000 for your first month and we set up your workspace together.'],
         ['How does the guarantee work?', GUARANTEE + ' The 30 days start when your workspace is set up.'],
         ['What counts as a critical blind spot?', 'Something material you hadn’t accounted for: a risk, a cost, a competitor move or a rule that changes how the decision looks. Not a restatement of what you already listed.'],
-        ['Monthly or annual?', 'Monthly is $1,000 and you can cancel any time. Annual is $9,600 paid upfront, which is 20% less than twelve months.'],
+        ['What happens after the first 30 days?', 'If VANTAGE is working for you, continue at $1,000 a month and cancel any time, or pay $9,600 for the year upfront, which is 20% less than twelve months.'],
         ['How fresh are the signals?', 'VANTAGE refreshes your external signals automatically every day. You can also refresh them yourself whenever you want.'],
         ['Is the price per person?', 'No. It is per company. The retainer is built for the person making the call, usually the founder or CEO.'],
         ['What do I need to share?', 'Start with what your business does, who buys and the decision you’re facing. Add financial detail later, only when a decision needs it.'],
@@ -132,7 +125,7 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
       <Intro kicker="Terms of use · Last updated 21 December 2026" title={<>The rules,<br /><em>kept short.</em></>}>By creating an account or using VANTAGE, you agree to these terms. Questions go to bita@vantage.ceo.</Intro>
       {[
         ['The service', 'VANTAGE is a decision-support workspace. It connects outside changes to your business context and helps you think through choices. It is not legal, financial, tax or investment advice. Decisions, and their consequences, remain yours.'],
-        ['Pricing and refunds', 'VANTAGE costs $1,000 a month per company, or $9,600 a year billed upfront. Your first 30 days are covered by a money-back guarantee. ' + GUARANTEE + ' Monthly plans can be cancelled any time. Nothing is charged without your agreement.'],
+        ['Pricing and refunds', 'Your first month costs $1,000 and is covered by a money-back guarantee. ' + GUARANTEE + ' After the first month, VANTAGE costs $1,000 a month per company, or $9,600 a year billed upfront. Monthly plans can be cancelled any time. Nothing is charged without your agreement.'],
         ['Your account', 'Keep your login details private and give accurate information. You are responsible for what happens under your account. Don’t upload content you don’t have the right to share.'],
         ['Fair use', 'Don’t misuse the service: no attempts to break security, overload the system, scrape it or resell it.'],
         ['Your content', 'Your company context and decisions belong to you. You give us permission to process them only to run VANTAGE for you, as described in the privacy notice.'],
