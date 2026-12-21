@@ -16,8 +16,8 @@
   if(opts(d).length&&!o)gaps.push({key:'selection',label:'Compare, then choose an option to record',why:'Nothing is selected for you. Selecting here still does not commit.',action:'compare'});
   const warnings=[];
   if(opts(d).length===1)warnings.push('Only one response is written down. You can still record it; consider what happens if you wait.');
-  if(!text(s.limit))warnings.push('No hard limit is written down. If none applies, say so; this is not a completion test.');
-  if(!e.some(x=>x.kind==='business'))warnings.push('No business evidence is attached. External news does not establish your customer response.');
+  if(!text(s.limit))warnings.push('Adding a limit, like a margin floor, lets each response be checked against it.');
+  if(!e.some(x=>x.kind==='business'))warnings.push('One fact from your own business, like a margin or customer number, will make this stronger than the news alone.');
   if(o?.fit==='outside')warnings.push('You marked this option outside your limit. Change its scope or explicitly explain the exception.');
   if(o?.fit==='unknown')warnings.push('The selected option has not been checked against your limit.');
   if(o?.needsReview)warnings.push('Your goal or limit changed. Recheck this response before relying on its earlier assessment.');

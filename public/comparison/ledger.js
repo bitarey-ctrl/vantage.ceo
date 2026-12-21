@@ -21,7 +21,7 @@ function match(s){
  const cat=String(s.category||'').toLowerCase(),hay=(s.title+' '+(s.what_happened||s.content||'')+' '+(s.why_it_matters||'')).toLowerCase();
  return rules.filter(r=>{const c=CATEGORIES.find(x=>x[0]===r.category);if(c&&c[2].includes(cat))return true;return words(r.text).some(w=>hay.includes(w));});
 }
-function ruleLine(s){const m=match(s);return m.length?`<span class="rule-touch">${icon('signal')}Touches your rule · ${esc(m[0].text)}${m.length>1?` · +${m.length-1} more`:''}</span>`:'';}
+function ruleLine(s){const m=match(s);return m.length?`<p class="rule-touch"><span>Your rule</span>${esc(m[0].text)}${m.length>1?` <em>and ${m.length-1} more</em>`:''}</p>`:'';}
 function rulesSection(){
  const rules=list(),ready=state?.context&&'decision_rules' in state.context;
  return `<section class="reader-section rules-section" id="rules"><div class="section-heading"><h2>Your rules</h2>${ready?button(rules.length?'Edit rules':'Add rules','rules-edit','','ghost small'):''}</div>${!ready?'<p>Rules need a one-time account update before they can be saved. Check back soon.</p>':rules.length?`<ul class="rules-list">${rules.map(r=>`<li><span>${esc(label(r.category))}</span><strong>${esc(r.text)}</strong></li>`).join('')}</ul><p class="small muted">Signals that touch one of these rules come first on Today and in Signals.</p>`:'<p>Write the lines you won’t cross, like “Gross margin never below 18%” or “No price changes inside signed contracts”. VANTAGE puts the changes that touch them first.</p>'}</section>`;
@@ -73,4 +73,43 @@ document.addEventListener('submit',e=>{const f=e.target;if(!(f instanceof HTMLFo
 },true);
 window.VantageRules=Object.freeze({list,match,ruleLine,rulesSection,label});
 window.VantagePremortem=Object.freeze({view:premortemView,text:d=>premortemText(premortemModel(d))});
+})();
+/* ---------- Advisor's first draft ---------- */
+(function(){
+'use strict';
+const drafts={};
+const KEY='vantage-draft-asked:';
+function asked(id){try{return sessionStorage.getItem(KEY+id)==='1';}catch{return false;}}
+function markAsked(id){try{sessionStorage.setItem(KEY+id,'1');}catch{}}
+function isEmpty(d){return !String(support(d).goal||'').trim()&&!options(d).length;}
+async function fetchDraft(d){drafts[d.id]={status:'loading'};markAsked(d.id);render();
+ try{const r=await request('/api/decisions/'+d.id+'/draft','POST',{});drafts[d.id]={status:'ready',draft:r.draft,basis:r.basis};}
+ catch(e){drafts[d.id]={status:'error',error:e?.message||'Advisor could not draft this right now.'};}
+ if(ui.view==='decisions'&&ui.id===d.id)render();}
+function basisLine(b){if(!b)return '';const parts=[];if(b.rules)parts.push('your rules');if(b.signal)parts.push('the linked signal');if(b.past)parts.push(b.past===1?'one past decision':b.past+' past decisions');return 'Built from your company context'+(parts.length?', '+parts.join(', ').replace(/, ([^,]*)$/,' and $1'):'')+'.';}
+function panel(d){
+ if(!d||d.status!=='open')return '';const st=drafts[d.id];
+ if(!st&&isEmpty(d)&&!asked(d.id)){setTimeout(()=>fetchDraft(d),0);return `<section class="draft-panel" aria-live="polite"><p class="draft-label">Advisor</p><p class="draft-wait">Drafting a first pass from your company context…</p></section>`;}
+ if(!st)return isEmpty(d)?`<section class="draft-panel draft-quiet"><p>Start from a draft.</p>${button('Draft with Advisor','draft-run',d.id,'small')}</section>`:'';
+ if(st.status==='loading')return `<section class="draft-panel" aria-live="polite"><p class="draft-label">Advisor</p><p class="draft-wait">Drafting a first pass from your company context…</p></section>`;
+ if(st.status==='error')return `<section class="draft-panel" role="alert"><p class="draft-label">Advisor</p><p>${esc(st.error)}</p>${button('Try again','draft-run',d.id,'small')}</section>`;
+ if(st.status!=='ready')return '';const x=st.draft;
+ return `<section class="draft-panel" aria-labelledby="draft-h-${esc(d.id)}"><p class="draft-label">Advisor’s first draft</p><h2 id="draft-h-${esc(d.id)}">A starting point, ready to edit.</h2><p class="draft-basis">${esc(basisLine(st.basis))} Nothing is saved until you use it.</p>
+ <dl class="draft-frame"><div><dt>Good outcome</dt><dd>${esc(x.goal)}</dd></div>${x.limit?`<div><dt>Keep within</dt><dd>${esc(x.limit)}${x.limitFromRule?' <span class="draft-note">Your rule</span>':''}</dd></div>`:''}</dl>
+ <div class="draft-options">${x.options.map(o=>`<article><h3>${esc(o.title)}</h3><p><span>Gain</span>${esc(o.gain)}</p><p><span>Give up</span>${esc(o.giveUp)}</p><p class="draft-meta">${o.reversibility==='hard'?'Hard to undo':'Easy to undo'} · ${o.fit==='within'?'Within your limit':o.fit==='outside'?'Outside your limit':'Limit not checked'}</p></article>`).join('')}</div>
+ <dl class="draft-frame"><div><dt>Could be wrong</dt><dd>${esc(x.assumption)}</dd></div><div><dt>Check this week</dt><dd><strong>${esc(x.check.question)}</strong> ${esc(x.check.how)}</dd></div></dl>
+ <div class="draft-actions">${button('Use this draft','draft-use',d.id,'primary')}${button('Dismiss','draft-dismiss',d.id,'ghost')}</div></section>`;
+}
+async function use(d){const st=drafts[d.id];if(st?.status!=='ready')return;const x=st.draft,s=support(d);
+ if(!String(s.goal||'').trim())s.goal=x.goal;if(!String(s.limit||'').trim()&&x.limit)s.limit=x.limit;
+ d.alternatives_considered=[...options(d),...x.options.map(o=>({id:uuid(),title:o.title,description:o.title,detail:'',expected:o.gain,reasonRejected:o.giveUp,effort:'',fit:o.fit,reversibility:o.reversibility,next:'',suggested:true}))];
+ s.evidence=[...(s.evidence||[]),{id:uuid(),kind:'assumption',claim:x.assumption,source:'Advisor draft',url:'',date:'',limit:'A suggestion. Check it against your own numbers.',decisive:true}];
+ if(!s.learning)s.learning={question:x.check.question,check:x.check.how,trigger:'',date:''};
+ await saveLocal();delete drafts[d.id];render();toast('Draft added. Edit anything that doesn’t fit.');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,d=decision(b.dataset.id);if(!d)return;
+ if(a==='draft-run'){fetchDraft(d);return;}
+ if(a==='draft-use'){run(()=>use(d));return;}
+ if(a==='draft-dismiss'){drafts[d.id]={status:'dismissed'};render();return;}
+});
+window.VantageDraft=Object.freeze({panel});
 })();
