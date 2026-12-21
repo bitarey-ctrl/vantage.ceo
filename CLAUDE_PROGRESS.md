@@ -1721,3 +1721,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Pricing headline reworded so it doesn't suggest failure ("30 days. $1,000. One real decision, seen whole."), refund line in bold in the intro. Two cards: "Starter month" ($1,000 for the first 30 days, full refund after a 15-minute call if it isn't the right fit) and "Ongoing" with a Monthly/Annual switch ($1,000/month, cancel any time / $9,600/year upfront, about $800 a month). Removed the "Next" line and leftover journey styles.
 **Verification:** tsc clean; `next build` passes; switch tested in headless Chrome (shows $9,600 / year after clicking Annual); pricing screenshots in light, dark and 390px reviewed; no JS errors or overflow.
 **Status:** On branch `preview/single-retainer` for founder review. Not on main.
+
+## 2026-12-21 — Pricing cards responsive; single-retainer site released
+**Files changed:** `src/app/(marketing)/website.css`, this log.
+**What was done:** The two pricing cards now match in height on desktop and stack to one column below 980px (an earlier rule order left them side by side on phones, pushing prices out of the cards). Plan switch wraps on very small screens; price text shrinks under 420px. Founder approved the single-retainer pricing and positioning changes; fast-forwarded `main` to `preview/single-retainer`.
+**Verification:** tsc clean; `next build` passes; checked at 320, 390, 768, 1024 and 1440 px, monthly and annual: nothing outside its card, no horizontal overflow, equal card heights on desktop.
+**Status:** LIVE.

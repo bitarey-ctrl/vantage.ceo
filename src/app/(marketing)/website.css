@@ -832,10 +832,13 @@
 .vsite .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); color:var(--vs-on-red); }
 .vsite .vs-pcard-featured .vs-pill { border-color:transparent; background:color-mix(in srgb,var(--vs-on-red) 22%,transparent); color:var(--vs-on-red); }
 .vsite .vs-pcard-annual { margin-top:8px; font-size:13px; opacity:.85; }
-.vsite .vs-pricing-two { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:900px; }
+.vsite .vs-pricing-two { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:900px; align-items:stretch; }
+.vsite .vs-pricing-two .vs-pcard-head { min-height:216px; }
+@media (max-width:980px) { .vsite .vs-pricing-two { grid-template-columns:1fr; max-width:520px; } .vsite .vs-pricing-two .vs-pcard-head { min-height:0; } }
+@media (max-width:420px) { .vsite .vs-pricing-two .vs-pcard-price { font-size:38px; } .vsite .vs-plan-toggle button { padding:0 11px; } }
 .vsite .vs-pricing-hero>p strong { color:var(--foreground); font-weight:600; }
 .vsite .vs-pcard-annual strong { font-weight:700; }
-.vsite .vs-plan-toggle { display:inline-flex; gap:2px; margin-top:14px; padding:3px; border:1px solid var(--border); border-radius:999px; background:var(--vs-white); }
+.vsite .vs-plan-toggle { display:inline-flex; flex-wrap:wrap; max-width:100%; gap:2px; margin-top:14px; padding:3px; border:1px solid var(--border); border-radius:999px; background:var(--vs-white); }
 .vsite .vs-plan-toggle button { min-height:34px; padding:0 14px; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted-foreground); }
 .vsite .vs-plan-toggle button[aria-pressed=true] { background:var(--vs-ink); color:var(--background); }
 .vsite .vs-plan-toggle button span { margin-left:4px; font-weight:500; opacity:.8; }
