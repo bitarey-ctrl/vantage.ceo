@@ -738,6 +738,9 @@
 .vsite .vs-hero2-row { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:64px; align-items:end; }
 .vsite .vs-hero2 h1 { font-size:clamp(52px,6.6vw,96px); line-height:1; letter-spacing:-.06em; }
 .vsite .vs-hero2 h1>span:not(.vs-heading-word) { font-weight:400; }
+.vsite .vs-hero2 h1.vs-hero-hook { font-size:clamp(42px,4.4vw,64px); line-height:1.04; }
+@media (max-width:860px) { .vsite .vs-hero2 h1.vs-hero-hook { font-size:42px; } }
+@media (max-width:600px) { .vsite .vs-hero2 h1.vs-hero-hook { font-size:34px; line-height:1.08; } }
 .vsite .vs-hero2-side { padding-bottom:6px; }
 .vsite .vs-hero2-side>p { max-width:460px; margin:0 0 28px; font-size:17.6px; font-weight:450; line-height:1.4; letter-spacing:-.015em; color:var(--foreground); }
 .vsite .vs-hero2-side .vs-hero-note { margin-top:16px; }
@@ -828,6 +831,14 @@
 .vsite .vs-pcard-featured { border-color:color-mix(in srgb,color-mix(in srgb,var(--vs-red-panel) 60%,black) 35%,var(--border)); }
 .vsite .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); color:var(--vs-on-red); }
 .vsite .vs-pcard-featured .vs-pill { border-color:transparent; background:color-mix(in srgb,var(--vs-on-red) 22%,transparent); color:var(--vs-on-red); }
+.vsite .vs-pricing-single { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); max-width:920px; }
+.vsite .vs-pcard-annual { margin-top:8px; font-size:13px; opacity:.85; }
+.vsite .vs-guarantee .vs-pcard-price span { font-size:14px; }
+.vsite .vs-guarantee-copy { margin:16px 10px 6px; font-size:14px; line-height:1.55; color:var(--foreground); }
+.vsite .vs-guarantee-steps { margin:12px 10px 0; padding:0; list-style:none; counter-reset:g; }
+.vsite .vs-guarantee-steps li { position:relative; padding:12px 0 12px 34px; border-top:1px solid var(--border); font-size:14px; line-height:1.45; color:var(--muted-foreground); counter-increment:g; }
+.vsite .vs-guarantee-steps li::before { content:counter(g); position:absolute; left:0; top:12px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:600; color:var(--brand-accent); background:color-mix(in srgb,var(--brand-accent) 9%,transparent); }
+.vsite .vs-guarantee-steps strong { color:var(--foreground); font-weight:600; }
 .vsite .vs-pricing-fine { max-width:1100px; margin-top:22px; font-size:12px; color:var(--muted-foreground); text-align:center; }
 .vsite .vs-compare { max-width:1100px; padding-block:120px 40px; }
 .vsite .vs-compare-intro { margin-bottom:36px; text-align:center; }
@@ -854,7 +865,7 @@
 .vsite .vs-pricing-band .vs-text-link { color:var(--foreground); }
 .vsite .vs-button-light { border-color:transparent; background:var(--vs-white); color:var(--foreground); box-shadow:0 8px 24px -12px color-mix(in srgb,var(--vs-frame-shadow) 50%,transparent); }
 @media (max-width:980px) {
-  .vsite .vs-pricing-grid { grid-template-columns:1fr; max-width:520px; }
+  .vsite .vs-pricing-grid, .vsite .vs-pricing-single { grid-template-columns:1fr; max-width:520px; }
   .vsite .vs-pcard-for { min-height:0; }
   .vsite .vs-pricing-hero h1 { font-size:48px; }
 }

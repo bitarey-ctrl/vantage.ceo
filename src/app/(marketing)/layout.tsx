@@ -13,12 +13,12 @@ const display = Inter_Tight({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.vantage.ceo"),
-  title: { default: "VANTAGE: Decision intelligence for founders and CEOs", template: "%s | VANTAGE" },
+  title: { default: "VANTAGE: The strategic context engine for operating CEOs", template: "%s | VANTAGE" },
   description:
-    "VANTAGE knows your business, connects the outside changes that touch it, and helps you make and record the decision. Decision intelligence for founder-led companies. Free for 14 days, no card required.",
+    "General AI starts with a blank page. VANTAGE starts with your company's live context, connects the outside changes that touch it, and helps you make and record the decision. $1,000 a month, 30-day money-back guarantee.",
   openGraph: {
-    title: "VANTAGE: Decision intelligence for founders and CEOs",
-    description: "VANTAGE knows your business, connects the outside changes that touch it, and helps you make and record the decision.",
+    title: "VANTAGE: The strategic context engine for operating CEOs",
+    description: "General AI starts with a blank page. VANTAGE starts with your company's live context.",
     images: [{ url: "/logo.png", width: 1200, height: 630 }],
   },
 };
