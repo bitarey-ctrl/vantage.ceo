@@ -1728,8 +1728,50 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **Verification:** tsc clean; `next build` passes; checked at 320, 390, 768, 1024 and 1440 px, monthly and annual: nothing outside its card, no horizontal overflow, equal card heights on desktop.
 **Status:** LIVE.
 
+## 2026-12-21 — Preview: hero copy, new CTAs, live decision sandbox
+**Files changed:** `src/components/marketing/Landing.tsx`, `src/components/marketing/DecisionSandbox.tsx` (new), `src/app/(marketing)/website.css`, this log.
+**What was done:** Hero side copy is now "VANTAGE connects your internal margins and limits with external market shifts, so you stress-test the call before you commit." (no numbers or examples). Removed the "General AI starts with a blank page" line, the price note and the pricing link from the hero. Primary CTA "Stress-test a real decision" (/book); secondary "Explore the live sandbox (no login)" (#sandbox). The hero frame now holds an interactive sandbox instead of the illustrative tour: fictional Halden Components, a 9% EU duty, rules (18% floor, 24% today, two of three contracts allow a surcharge). Choosing "Absorb it" raises a margin-floor breach alert (about 17.2%); "Add a surcharge" shows it holding at about 19.6%, each with trade-off, reversibility and a check before committing, then "Stress-test your own decision" (/book). Fixed arithmetic, no API calls. The /product page keeps the tour. Cleaned up a duplicate, half-applied sandbox section and its styles that another edit had left in the working tree.
+**Verification:** tsc clean; `next build` passes; headless Chrome at 1440 and 390 px: both choices render, no JS errors, no horizontal overflow.
+**Status:** On branch `preview/sandbox` for founder review. Not on main.
+
+## 2026-12-21 — Preview: hero hook restored
+**Files changed:** `src/components/marketing/Landing.tsx`, this log.
+**What was done:** Founder asked to bring back "General AI starts with a blank page. VANTAGE starts with your company’s live context." under the headline.
+**Verification:** tsc clean.
+**Status:** On branch `preview/sandbox` for founder review. Not on main.
+
+## 2026-12-21 — Preview: app-look sandbox, rules first, Pre-mortem export, 90-day review
+**Files changed:** `src/components/marketing/DecisionSandbox.tsx`, `src/app/(marketing)/website.css`, `public/comparison/ledger.js` (new), `public/comparison/ledger.css` (new), `public/comparison/client.js`, `public/comparison/engine.js`, `public/comparison/attention-engine.js`, `src/app/api/workspace/route.ts` (new `rules` operation), `src/lib/workspace/page.ts` (loads ledger assets, ASSET_VERSION `20261221-ledger1`), `supabase/migrations/040_ceo_context_decision_rules.sql` (new), this log.
+**What was done:**
+- Landing sandbox rebuilt in the app's own look (header, Today screen). Visitor picks an industry (software, manufacturing & trade, e-commerce, marketplace), sees one outside change against that fictional company's rule, picks one of two responses and gets a rule check plus a short pre-mortem. Fixed arithmetic, no API calls.
+- Your rules: Company page lists the CEO's rules (up to 8, each with an area). Saved via the new `rules` workspace operation into `ceo_context.decision_rules`. Signals that touch a rule (area-to-category match or a shared specific word) show "Touches your rule" and come first on Today and in Signals; everything else sits under "Everything else" one click away. With no rules, Signals shows a prompt to set them. Wording says "touches", never "breaks", because no number is computed.
+- Pre-mortem: button on every decision. One page: good outcome, limit, chosen option, assumptions that could be wrong (evidence marked assumption/unknown plus blind spots), trade-offs table, hard vs easy to undo, what would change our mind, review date. Copy as text, or print / save as PDF (print styles show only the sheet).
+- Decision Ledger: a recorded decision with no saved review date and no review comes due 90 days after it was made, shown on Today as "90-day review" with expected-vs-actual wording; it uses the existing review form.
+**Verification:** tsc clean; `next build` passes; local run with a mock account: Today shows the 90-day review and rule tags, Signals groups rule hits first, Company shows rules and the rules form, Pre-mortem renders from a recorded decision; sandbox checked at 1440 and 390 px; no JS errors.
+**Pending user action:** run `supabase/migrations/040_ceo_context_decision_rules.sql` in the Supabase SQL editor. Until then the Company page says rules need a one-time update, and saving rules returns a clear message. Nothing else depends on it.
+**Status:** On branch `preview/sandbox` for founder review. Not on main.
+
 ## 2026-12-21 — Released landing copy, CTAs and sandbox
 **Files changed:** `src/components/marketing/Landing.tsx`, `src/components/marketing/DecisionSandbox.tsx`, `src/app/(marketing)/website.css`, this log.
 **What was done:** Founder approved the landing changes from `preview/sandbox`: hero hook restored, side copy "VANTAGE connects your internal margins and limits with external market shifts…", CTAs "Stress-test a real decision" / "Explore the live sandbox (no login)", and the app-look sandbox with industry choice (landing page only; the signed-in app is unchanged). App features from that branch (rules, Pre-mortem, 90-day review) are not in this release.
 **Verification:** Same files as the preview: tsc clean, `next build` passes, sandbox checked at 1440 and 390 px.
 **Status:** LIVE.
+
+## 2026-12-21 — Preview: Advisor's first draft, quieter rule styling
+**Files changed:** `src/lib/decisions/draft.ts` (new), `src/app/api/decisions/[id]/draft/route.ts` (new), `public/comparison/ledger.js`, `public/comparison/ledger.css`, `public/comparison/client.js`, `public/comparison/engine.js`, this log.
+**What was done:**
+- Advisor's first draft (founder named Advisor for this change). When a CEO opens an open decision with no goal and no responses, Advisor drafts a first pass once per browser session: a goal, a limit (copied word for word from one of the CEO's rules when one applies, checked server-side), 2–3 responses with gain / give up / easy or hard to undo / fit with the limit, the assumption most likely to be wrong, and one check to do this week. Inputs: company context, rules, the linked signal, up to five recorded decisions. Prompt fences supplied text as data, forbids invented numbers and never recommends an option. Output validated with zod. Nothing is saved until "Use this draft"; it then fills only empty fields and adds the responses (marked "Drafted by Advisor"), the assumption as evidence and the check as the next useful check. "Draft with Advisor" stays available on empty decisions. New route `POST /api/decisions/[id]/draft`, Advisor plan access required, reads only the caller's records. No existing prompt files, the Advisor chat route or migrations were changed.
+- Warnings reworded from accusation to guidance ("No hard limit is written down…" → "Adding a limit, like a margin floor, lets each response be checked against it."; business-evidence note likewise; empty limit placeholder points to rules or the draft).
+- Rule styling made quieter: "Your rule" plain text line instead of a red pill with an icon; "Touches your rules" heading neutral; the set-your-rules prompt is a plain card.
+**Verification:** tsc clean; `next build` passes; local mock account: draft panel loads, renders and its "Use this draft" payload passes the workspace schema; the draft route reaches the model call with real inputs (fails locally only on the placeholder API key) and returns 404 for unknown ids.
+**Status:** On branch `preview/sandbox` for founder review. Not on main.
+
+## 2026-12-21 — LIVE: app features, model swap, Apple-style scale, working sandbox
+**Files changed:** `src/lib/ai/claude.ts`, `src/app/api/advisor/chat/route.ts` (model line only; founder asked to fix Advisor), `src/app/api/assessment/generate/route.ts`, `src/app/api/report/generate/route.ts`, `src/app/api/strategies/generate/route.ts`, `src/app/api/digital-twin/route.ts`, `src/components/marketing/DecisionSandbox.tsx`, `src/components/marketing/Landing.tsx`, `src/app/(marketing)/website.css`, `public/comparison/style.css`, `public/comparison/ledger.css`, `public/comparison/assistant.css`, `src/lib/workspace/page.ts`, this log.
+**What was done:**
+- Model: `claude-sonnet-4-5` was retired, so Advisor and every AI route failed. All routes now use one constant, `CLAUDE_MODEL` = `process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5"`. `callClaude` now reads the first text block instead of assuming block 0.
+- Landing sandbox: removed the scroll-zoom sticky stage (the card scaled and moved while you tried to use it) and the fixed 410px inner scroll (smooth scroll swallowed the wheel, so the choices were cut off). The sandbox is now a normal block that grows with its content; the page scrolls normally. Added real value: sliders for revenue, the size of the change and the floor; both options recompute live; the rule check, a dollars-per-year cost, the pre-mortem and the 90-day review date all follow the visitor's numbers. Rule line restyled to the quiet app style.
+- App scale (Apple HIG-style): every font size moved onto one type scale with an 11px minimum (body 14→15px, reading 14→15px); every padding, margin and gap snapped to a 4px grid; on touch screens buttons and fields are at least 44px tall and inputs are 16px so iOS doesn't zoom. ASSET_VERSION bumped.
+- Released to main together with the preview work: rules, rule-first signals, Pre-mortem, 90-day review, Advisor's first draft.
+**Verification:** tsc clean, `next build` passes; local mock account checked Today, Signals, a decision and Company at 1440 and 390 px (no text under 11px, no page errors); sandbox flow tested by script on desktop and phone (link jumps to it, sliders recompute, both options, page wheel scroll works).
+**Status:** LIVE on main. Migration 040 already applied by founder. Optional env var: `ANTHROPIC_MODEL`.
