@@ -46,7 +46,9 @@
   out.actual_outcome=input.status==='observed'?text(input.observed):null;return out;
  }
  function reconsider(d,id,at){const out=clone(d);out.id=id;out.title='Revisit: '+d.title;out.status='open';out.rationale='';out.actual_outcome=null;out.created_at=at;out.updated_at=at;out.deadline=null;out.alternatives_considered.forEach(o=>delete o.comparisonChoice);out.support={...support(out),parentId:d.id,snapshot:null,reviews:[],thread:[],threadContext:[]};return out;}
- function due(d,date){if(d.status!=='decided'||d.actual_outcome)return false;const reviews=support(d).reviews||[],last=reviews[reviews.length-1];const next=last?.status==='too-early'?last.nextReview:support(d).snapshot?.review||opts(d).find(o=>o.comparisonChoice)?.comparisonChoice?.review;return Boolean(next&&next<=date);}
+ // Decision Ledger: a recorded call with no saved review date and no review yet comes due 90 days after it was made.
+ function ninetyDay(d){if(d.status!=='decided'||d.actual_outcome)return '';const s=support(d),at=s.snapshot?.at;if(!at||(s.reviews||[]).length||s.snapshot?.review||opts(d).some(o=>o.comparisonChoice?.review))return '';const t=Date.parse(at);return Number.isNaN(t)?'':new Date(t+90*864e5).toISOString().slice(0,10);}
+ function due(d,date){if(d.status!=='decided'||d.actual_outcome)return false;const reviews=support(d).reviews||[],last=reviews[reviews.length-1];const next=last?.status==='too-early'?last.nextReview:support(d).snapshot?.review||opts(d).find(o=>o.comparisonChoice)?.comparisonChoice?.review||ninetyDay(d);return Boolean(next&&next<=date);}
  function scenario(input){
   const fields=['currentPrice','currentCustomers','newPrice','newCustomers'];
   if(fields.some(k=>input[k]===''||input[k]===null||input[k]===undefined))return {available:false,reason:'Add your own price and customer assumptions. Blank is not zero.'};
@@ -54,5 +56,5 @@
   const current=v.currentPrice*v.currentCustomers,proposed=v.newPrice*v.newCustomers;
   return {available:true,current,proposed,delta:proposed-current,breakEvenCustomers:Math.ceil(current/v.newPrice),limitation:'Monthly revenue sensitivity only. No costs, churn prediction or probability of success.'};
  }
- return Object.freeze({diagnose,contextPacket,reframe,record,review,reconsider,due,scenario,validDate});
+ return Object.freeze({diagnose,contextPacket,reframe,record,review,reconsider,due,ninetyDay,scenario,validDate});
 });

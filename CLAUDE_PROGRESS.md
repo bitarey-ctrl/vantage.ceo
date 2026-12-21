@@ -1739,3 +1739,14 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Founder asked to bring back "General AI starts with a blank page. VANTAGE starts with your company’s live context." under the headline.
 **Verification:** tsc clean.
 **Status:** On branch `preview/sandbox` for founder review. Not on main.
+
+## 2026-12-21 — Preview: app-look sandbox, rules first, Pre-mortem export, 90-day review
+**Files changed:** `src/components/marketing/DecisionSandbox.tsx`, `src/app/(marketing)/website.css`, `public/comparison/ledger.js` (new), `public/comparison/ledger.css` (new), `public/comparison/client.js`, `public/comparison/engine.js`, `public/comparison/attention-engine.js`, `src/app/api/workspace/route.ts` (new `rules` operation), `src/lib/workspace/page.ts` (loads ledger assets, ASSET_VERSION `20261221-ledger1`), `supabase/migrations/040_ceo_context_decision_rules.sql` (new), this log.
+**What was done:**
+- Landing sandbox rebuilt in the app's own look (header, Today screen). Visitor picks an industry (software, manufacturing & trade, e-commerce, marketplace), sees one outside change against that fictional company's rule, picks one of two responses and gets a rule check plus a short pre-mortem. Fixed arithmetic, no API calls.
+- Your rules: Company page lists the CEO's rules (up to 8, each with an area). Saved via the new `rules` workspace operation into `ceo_context.decision_rules`. Signals that touch a rule (area-to-category match or a shared specific word) show "Touches your rule" and come first on Today and in Signals; everything else sits under "Everything else" one click away. With no rules, Signals shows a prompt to set them. Wording says "touches", never "breaks", because no number is computed.
+- Pre-mortem: button on every decision. One page: good outcome, limit, chosen option, assumptions that could be wrong (evidence marked assumption/unknown plus blind spots), trade-offs table, hard vs easy to undo, what would change our mind, review date. Copy as text, or print / save as PDF (print styles show only the sheet).
+- Decision Ledger: a recorded decision with no saved review date and no review comes due 90 days after it was made, shown on Today as "90-day review" with expected-vs-actual wording; it uses the existing review form.
+**Verification:** tsc clean; `next build` passes; local run with a mock account: Today shows the 90-day review and rule tags, Signals groups rule hits first, Company shows rules and the rules form, Pre-mortem renders from a recorded decision; sandbox checked at 1440 and 390 px; no JS errors.
+**Pending user action:** run `supabase/migrations/040_ceo_context_decision_rules.sql` in the Supabase SQL editor. Until then the Company page says rules need a one-time update, and saving rules returns a clear message. Nothing else depends on it.
+**Status:** On branch `preview/sandbox` for founder review. Not on main.

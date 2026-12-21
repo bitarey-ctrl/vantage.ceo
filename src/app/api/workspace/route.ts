@@ -49,6 +49,7 @@ const command = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('signal-preference'), signalId: z.string().uuid(), action: signalAction, revision: z.string().trim().min(1).max(200), expectedVersion: z.number().int().min(0) }),
   z.object({ operation: z.literal('import-notes'), notes: importPayload }),
   z.object({ operation: z.literal('company'), input: z.object({ company_name: z.string().trim().min(1).max(120), product_description: text, target_customer: text, additional_context: text }) }),
+  z.object({ operation: z.literal('rules'), rules: z.array(z.object({ id: z.string().trim().min(1).max(60), category: z.enum(['margin', 'pricing', 'customers', 'regulation', 'cash']), text: z.string().trim().min(1).max(200) })).max(8) }),
   z.object({ operation: z.literal('sign-out') }),
 ]);
 
@@ -182,7 +183,7 @@ export async function POST(request: Request) {
       const { error } = await supabase.auth.signOut();
       return error ? json({ error: 'Could not sign out. Please try again.' }, 500) : json({ ok: true });
     }
-    const feature = cmd.operation === 'save-session' || cmd.operation === 'link-session' ? 'ai_chat' : cmd.operation === 'company' ? 'profile' : cmd.operation === 'signal-preference' ? 'signals' : 'decisions';
+    const feature = cmd.operation === 'save-session' || cmd.operation === 'link-session' ? 'ai_chat' : cmd.operation === 'company' || cmd.operation === 'rules' ? 'profile' : cmd.operation === 'signal-preference' ? 'signals' : 'decisions';
     if (!canAccess(feature, access)) return json({ error: 'Your current plan does not include this feature.' }, 403);
 
     if (cmd.operation === 'create-decision') {
@@ -304,6 +305,16 @@ export async function POST(request: Request) {
     }
 
     if (cmd.operation === 'import-notes') return json(await importNotes(supabase, user.id, cmd.notes));
+
+    if (cmd.operation === 'rules') {
+      // Needs migration 040 (ceo_context.decision_rules). Until it is applied, say so plainly.
+      const { error } = await supabase.from('ceo_context').upsert({ profile_id: user.id, decision_rules: cmd.rules, updated_at: new Date().toISOString() }, { onConflict: 'profile_id' });
+      if (error) {
+        const missing = error.code === '42703' || error.code === 'PGRST204' || /decision_rules/.test(error.message ?? '');
+        return json({ error: missing ? 'Rules need a one-time account update before they can be saved. Nothing changed.' : 'Could not save your rules. Nothing changed.' }, missing ? 503 : 500);
+      }
+      return json({ ok: true });
+    }
 
     const { error: profileError } = await supabase.from('profiles').update({ company_name: cmd.input.company_name, updated_at: new Date().toISOString() }).eq('id', user.id);
     if (profileError) return json({ error: 'Could not save your company name.' }, 500);

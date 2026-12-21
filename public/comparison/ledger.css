@@ -1,0 +1,48 @@
+/* Rules, Pre-mortem and 90-day review (ledger.js). Colours come from style.css variables only. */
+.rule-touch{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--brand-accent);background:var(--accent-soft)}
+.rule-touch svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.rules-section .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rules-list{list-style:none;margin:8px 0 10px;padding:0;border:1px solid var(--border);border-radius:var(--radius)}
+.rules-list li{display:flex;flex-direction:column;gap:2px;padding:10px 14px}
+.rules-list li+li{border-top:1px solid var(--border)}
+.rules-list span{font-size:12px;color:var(--muted-foreground)}
+.rule-row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:8px}
+@media (max-width:560px){.rule-row{grid-template-columns:1fr}}
+.rules-prompt{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:14px 16px;border:1px dashed var(--border-strong);border-radius:var(--radius);color:var(--foreground)}
+.rules-prompt:hover{border-color:var(--brand-accent)}
+.rules-prompt>svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--brand-accent);stroke-width:2}
+.rules-prompt>svg:last-child{margin-left:auto;stroke:var(--muted-foreground)}
+.rules-prompt span{line-height:1.5}
+.rule-hits{margin:20px 0 18px}
+.rule-hits-title{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--brand-accent)}
+.rule-rest{border-top:1px solid var(--border)}
+.rule-rest>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;color:var(--muted-foreground)}
+.rule-rest[open]>summary{color:var(--foreground)}
+/* Pre-mortem */
+.premortem{display:flex;flex-direction:column;gap:16px}
+.premortem header h2{margin:6px 0 6px;font-size:20px}
+.premortem header p{color:var(--muted-foreground)}
+.premortem-kicker{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-accent)}
+.premortem h3{margin:0 0 8px;font-size:14px}
+.premortem ul{margin:0;padding-left:18px}
+.premortem li{margin:4px 0}
+.premortem .muted{color:var(--muted-foreground)}
+.premortem-frame{display:grid;gap:0;margin:0;border:1px solid var(--border);border-radius:var(--radius)}
+.premortem-frame>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:9px 12px}
+.premortem-frame>div+div{border-top:1px solid var(--border)}
+.premortem-frame dt{font-size:12px;font-weight:600;color:var(--muted-foreground)}
+.premortem-frame dd{margin:0}
+.premortem table{width:100%;border-collapse:collapse;font-size:13px}
+.premortem th,.premortem td{padding:8px;border-top:1px solid var(--border);text-align:left;vertical-align:top}
+.premortem th{font-size:12px;color:var(--muted-foreground);font-weight:600}
+.premortem-rev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.premortem-rev>div{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius)}
+.premortem footer{font-size:11px;color:var(--muted-foreground)}
+@media (max-width:560px){.premortem-rev,.premortem-frame>div{grid-template-columns:1fr}.premortem table{font-size:12px}}
+@media print{
+ html.printing-premortem body>*:not(#dialog){display:none!important}
+ html.printing-premortem #dialog{position:static;display:block;max-width:none;width:100%;max-height:none;overflow:visible;margin:0;padding:0;border:0;box-shadow:none;background:var(--surface);color:var(--foreground)}
+ html.printing-premortem #dialog::backdrop{display:none}
+ html.printing-premortem .dialog-head,html.printing-premortem .premortem-actions,html.printing-premortem .vx-assist{display:none!important}
+ html.printing-premortem .premortem{font-size:11pt}
+}
