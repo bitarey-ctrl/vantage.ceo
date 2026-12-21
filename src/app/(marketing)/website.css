@@ -888,3 +888,40 @@
 }
 .vsite[data-theme=night] .vs-pcard-head { background:var(--depth-2); }
 .vsite[data-theme=night] .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); }
+
+/* Live sandbox in the app look (homepage hero frame) */
+.vsite .vs-sandbox-app { scroll-margin-top:110px; }
+.vsite .vs-sandbox-app .vx-header nav button:disabled { opacity:.55; cursor:default; }
+.vsite .vs-sb-industries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
+.vsite .vs-sb-industries button { display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 10px; min-height:64px; padding:14px 16px; border:1px solid var(--border); border-radius:12px; background:var(--vs-white); text-align:left; }
+.vsite .vs-sb-industries button:hover { border-color:var(--foreground); }
+.vsite .vs-sb-industries strong { font-size:15px; font-weight:600; }
+.vsite .vs-sb-industries span { grid-column:1; font-size:12.5px; color:var(--muted-foreground); }
+.vsite .vs-sb-industries svg { grid-column:2; grid-row:1 / span 2; color:var(--muted-foreground); }
+.vsite .vs-sb-source { display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:11.5px; color:var(--muted-foreground); }
+.vsite .vs-sb-rule { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; padding:9px 12px; border-radius:10px; background:color-mix(in srgb,var(--brand-accent) 7%,transparent); font-size:13px; }
+.vsite .vs-sb-rule svg { flex:none; color:var(--brand-accent); }
+.vsite .vs-sb-rule span { margin-left:auto; color:var(--muted-foreground); }
+.vsite .vs-sb-q { margin:4px 0 10px; font-size:16px; font-weight:600; color:var(--foreground); }
+.vsite .vs-sb-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.vsite .vs-sb-choices button { display:flex; flex-direction:column; gap:3px; min-height:44px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--vs-white); text-align:left; }
+.vsite .vs-sb-choices button strong { font-size:14px; font-weight:600; }
+.vsite .vs-sb-choices button span { font-size:12.5px; line-height:1.4; color:var(--muted-foreground); }
+.vsite .vs-sb-choices button:hover { border-color:var(--foreground); }
+.vsite .vs-sb-choices button[aria-pressed=true] { border-color:var(--brand-accent); box-shadow:0 0 0 1px var(--brand-accent); }
+.vsite .vs-sb-hint { margin-top:12px; font-size:13px; color:var(--muted-foreground); }
+.vsite .vs-sb-alert { display:flex; gap:12px; align-items:flex-start; margin-top:12px; padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:var(--vs-white); }
+.vsite .vs-sb-alert>svg { flex:none; margin-top:2px; }
+.vsite .vs-sb-alert>div { flex:1; min-width:0; }
+.vsite .vs-sb-alert strong { display:block; font-size:14px; font-weight:600; }
+.vsite .vs-sb-alert p { margin-top:3px; font-size:13px; line-height:1.5; color:var(--muted-foreground); }
+.vsite .vs-sb-alert.is-breach { border-color:color-mix(in srgb,var(--brand-accent) 45%,var(--border)); background:color-mix(in srgb,var(--brand-accent) 6%,var(--vs-white)); }
+.vsite .vs-sb-alert.is-breach>svg, .vsite .vs-sb-alert.is-breach .vs-sb-figure { color:var(--brand-accent); }
+.vsite .vs-sb-figure { flex:none; font-size:22px; font-weight:600; letter-spacing:-.03em; }
+.vsite .vs-sb-premortem { margin-top:10px; }
+.vsite .vs-sb-premortem dl { margin:6px 0 0; }
+.vsite .vs-sb-premortem dl>div { display:grid; grid-template-columns:140px minmax(0,1fr); gap:10px; padding:7px 0; border-top:1px solid var(--border); }
+.vsite .vs-sb-premortem dt { font-size:12px; font-weight:600; color:var(--muted-foreground); }
+.vsite .vs-sb-premortem dd { margin:0; font-size:13px; line-height:1.45; }
+.vsite .vs-sb-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:14px; }
+@media (max-width:600px) { .vsite .vs-sb-industries, .vsite .vs-sb-choices { grid-template-columns:1fr; } .vsite .vs-sb-premortem dl>div { grid-template-columns:1fr; gap:2px; } .vsite .vs-sb-alert { flex-wrap:wrap; } }

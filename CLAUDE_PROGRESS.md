@@ -1727,3 +1727,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** The two pricing cards now match in height on desktop and stack to one column below 980px (an earlier rule order left them side by side on phones, pushing prices out of the cards). Plan switch wraps on very small screens; price text shrinks under 420px. Founder approved the single-retainer pricing and positioning changes; fast-forwarded `main` to `preview/single-retainer`.
 **Verification:** tsc clean; `next build` passes; checked at 320, 390, 768, 1024 and 1440 px, monthly and annual: nothing outside its card, no horizontal overflow, equal card heights on desktop.
 **Status:** LIVE.
+
+## 2026-12-21 — Released landing copy, CTAs and sandbox
+**Files changed:** `src/components/marketing/Landing.tsx`, `src/components/marketing/DecisionSandbox.tsx`, `src/app/(marketing)/website.css`, this log.
+**What was done:** Founder approved the landing changes from `preview/sandbox`: hero hook restored, side copy "VANTAGE connects your internal margins and limits with external market shifts…", CTAs "Stress-test a real decision" / "Explore the live sandbox (no login)", and the app-look sandbox with industry choice (landing page only; the signed-in app is unchanged). App features from that branch (rules, Pre-mortem, 90-day review) are not in this release.
+**Verification:** Same files as the preview: tsc clean, `next build` passes, sandbox checked at 1440 and 390 px.
+**Status:** LIVE.
