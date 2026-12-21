@@ -883,8 +883,7 @@
 
 /* Desktop, motion on: tall stage with a sticky full-screen frame (see Landing.tsx). */
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
-  .vsite .vs-hero-field[data-motion=on] .vs-hero-stage { height:280vh; padding-bottom:0; }
-  .vsite .vs-hero-field[data-motion=on] .vs-hero-sticky { position:sticky; top:0; display:grid; place-items:center; height:100vh; overflow:hidden; }
+  /* The sandbox is interactive, so it no longer zooms with scroll: it stays a normal block. */
 }
 .vsite[data-theme=night] .vs-pcard-head { background:var(--depth-2); }
 .vsite[data-theme=night] .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); }

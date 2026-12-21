@@ -4,7 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { applyMemory, isMemoryField } from "@/lib/advisor/apply-memory";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const MODEL = "claude-sonnet-4-5";
+import { CLAUDE_MODEL as MODEL } from "@/lib/ai/claude";
 
 interface ChatMessage {
   role: "user" | "assistant";

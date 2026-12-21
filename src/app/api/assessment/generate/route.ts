@@ -4,7 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { logEvent, EVENTS } from "@/lib/analytics/log-event";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-const MODEL = "claude-sonnet-4-5";
+import { CLAUDE_MODEL as MODEL } from "@/lib/ai/claude";
 
 interface InternalJson {
   strategic_clarity: number;

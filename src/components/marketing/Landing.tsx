@@ -73,24 +73,6 @@ export function Landing() {
         .to(letters, { '--vs-story-settle': '100%', duration: .2, stagger: .018, ease: 'none' }, .18);
       gsap.from('[data-source-card]', { x: i => (i - 1) * 35, y: i => 28 + i * 18, rotation: i => (i - 1) * 5, stagger: .08, scrollTrigger: { trigger: '.vs-signal-scene', start: 'top 90%', end: 'center 55%', scrub: 1 } });
     });
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 861px)', () => {
-      // The stage is tall and its inner frame is sticky (no pinning, so the page
-      // never locks). Lenis smooths the scroll; the card opens to fill the screen,
-      // holds, then closes back.
-      const stage = root.current?.querySelector<HTMLElement>('.vs-hero-stage');
-      const frame = root.current?.querySelector<HTMLElement>('[data-hero-frame]');
-      if (!stage || !frame) return;
-      // Scale that makes the card fill the screen (laid out at card size, so it
-      // rests crisp; transform only while moving).
-      const fill = () => {
-        const w = frame.offsetWidth, h = frame.offsetHeight;
-        return Math.min(window.innerWidth / w, (window.innerHeight - 16) / h);
-      };
-      gsap.timeline({ defaults: { ease: 'power1.inOut' }, scrollTrigger: { trigger: stage, start: 'top 60%', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
-        .to(frame, { scale: fill, borderRadius: 0, duration: .4 })
-        .to(frame, { duration: .3 })
-        .to(frame, { scale: 1, borderRadius: 20, duration: .3 });
-    });
     return () => mm.revert();
   }, { scope: root, dependencies: [motionEnabled], revertOnUpdate: true });
   return <main id="main" ref={root}>

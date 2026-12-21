@@ -1,3 +1,4 @@
+import { CLAUDE_MODEL } from "@/lib/ai/claude";
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
@@ -146,7 +147,7 @@ export async function GET() {
           .join("\n");
 
         const response = await anthropic.messages.create({
-          model: "claude-sonnet-4-5",
+          model: CLAUDE_MODEL,
           max_tokens: 150,
           messages: [
             {
