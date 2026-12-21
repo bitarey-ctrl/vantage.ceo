@@ -4,7 +4,8 @@ const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY!,
 });
 
-export const CLAUDE_MODEL = "claude-sonnet-4-5";
+// Sonnet 4.5 was retired. Override with ANTHROPIC_MODEL if a newer model ships.
+export const CLAUDE_MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
 
 interface ClaudeOptions {
   maxTokens?: number;
@@ -33,8 +34,8 @@ export async function callClaude<T>(
     ],
   });
 
-  const content = response.content[0];
-  if (content.type !== "text") {
+  const content = response.content.find((b) => b.type === "text");
+  if (!content || content.type !== "text") {
     throw new Error("Unexpected response type from Claude API");
   }
 

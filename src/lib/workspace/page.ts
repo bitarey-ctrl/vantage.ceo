@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
 /** Bump when the client assets change so browsers fetch the matching files. */
-export const ASSET_VERSION = '20261221-ledger1';
+export const ASSET_VERSION = '20261221-scale1';
 
 /**
  * The maintained main app: one HTML shell for /app (main entry) and /test (alias). Old paths redirect here
