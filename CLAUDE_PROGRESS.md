@@ -1733,3 +1733,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Hero side copy is now "VANTAGE connects your internal margins and limits with external market shifts, so you stress-test the call before you commit." (no numbers or examples). Removed the "General AI starts with a blank page" line, the price note and the pricing link from the hero. Primary CTA "Stress-test a real decision" (/book); secondary "Explore the live sandbox (no login)" (#sandbox). The hero frame now holds an interactive sandbox instead of the illustrative tour: fictional Halden Components, a 9% EU duty, rules (18% floor, 24% today, two of three contracts allow a surcharge). Choosing "Absorb it" raises a margin-floor breach alert (about 17.2%); "Add a surcharge" shows it holding at about 19.6%, each with trade-off, reversibility and a check before committing, then "Stress-test your own decision" (/book). Fixed arithmetic, no API calls. The /product page keeps the tour. Cleaned up a duplicate, half-applied sandbox section and its styles that another edit had left in the working tree.
 **Verification:** tsc clean; `next build` passes; headless Chrome at 1440 and 390 px: both choices render, no JS errors, no horizontal overflow.
 **Status:** On branch `preview/sandbox` for founder review. Not on main.
+
+## 2026-12-21 — Preview: hero hook restored
+**Files changed:** `src/components/marketing/Landing.tsx`, this log.
+**What was done:** Founder asked to bring back "General AI starts with a blank page. VANTAGE starts with your company’s live context." under the headline.
+**Verification:** tsc clean.
+**Status:** On branch `preview/sandbox` for founder review. Not on main.
