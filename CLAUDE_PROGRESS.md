@@ -1709,3 +1709,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Founder feedback. Hero headline back to "Are you making the right call?" with "General AI starts with a blank page. VANTAGE starts with your company's live context." as a smaller line under it. Pricing is now one card showing a path, not choices: 01 first 30 days, $1,000, refunded in full after a 15-minute offboarding review if no critical blind spot in the first recorded decision; 02 if it works, $1,000/month (cancel any time) or $9,600/year upfront (save 20%). Landing founder band, FAQ, pricing FAQ, terms and metadata follow the same path. Removed the separate guarantee card.
 **Verification:** tsc clean; `next build` passes; home and pricing screenshots (light, dark, 390px) reviewed; no JS errors or overflow.
 **Status:** On branch `preview/single-retainer` for founder review. Not on main.
+
+## 2026-12-21 — Preview v3: simpler pricing
+**Files changed:** `src/app/(marketing)/[page]/page.tsx`, `src/components/marketing/Landing.tsx`, `src/app/(marketing)/website.css`, this log.
+**What was done:** Founder found v2 too complicated. Pricing page now leads with one offer: $1,000 for the first 30 days, full refund after a 15-minute meeting if it didn't work; one "Next" line underneath (continue at $1,000/month or $9,600/year). Removed the two-step layout. Founder band on the homepage cut to two rows to match.
+**Verification:** tsc clean; `next build` passes; pricing screenshots (light, dark, 390px) reviewed; no JS errors or overflow.
+**Status:** On branch `preview/single-retainer` for founder review. Not on main.

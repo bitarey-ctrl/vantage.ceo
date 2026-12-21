@@ -62,15 +62,12 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
       ].map(([label, title, change, action]) => <section className="vs-container vs-page-section vs-split" key={label}><div><span className="vs-kicker">{label}</span><h2>{title}</h2></div><div><span className="vs-kicker">An illustrative situation</span><p>{change}</p><p>{action}</p></div></section>)}<NextStep />
     </>}
     {page === 'pricing' && <>
-      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>Start with one month.<br /><em>Keep going if it works.</em></h1><p>Your first month is $1,000 and fully refundable if VANTAGE doesn’t find a critical blind spot in your first recorded decision. After that, stay monthly or pay for the year and save 20%.</p></section>
+      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>30 days. $1,000.<br /><em>Your money back if it doesn’t work.</em></h1><p>Bring a real decision. If VANTAGE doesn’t find a critical blind spot in it, we meet for 15 minutes and refund you in full.</p></section>
       <section className="vs-container vs-journey"><article className="vs-pcard vs-pcard-featured">
-        <div className="vs-pcard-head vs-journey-head"><span className="vs-pill">VANTAGE Retainer</span><p className="vs-pcard-price">$1,000<span> to start</span></p><p className="vs-pcard-annual">One plan. Everything included. First month money-back guaranteed.</p></div>
-        <ol className="vs-journey-steps">
-          <li><span className="vs-journey-num">01</span><div><span className="vs-kicker">First 30 days</span><h3>$1,000, money-back guaranteed</h3><p>We set up your workspace together and you record your first strategic decision. No critical blind spot? You get 100% of your fee back after a 15-minute offboarding review.</p></div></li>
-          <li><span className="vs-journey-num">02</span><div><span className="vs-kicker">It works? Choose how to continue</span><div className="vs-journey-options"><div><strong>$1,000<small> / month</small></strong><p>Cancel any time.</p></div><span className="vs-journey-or">or</span><div><strong>$9,600<small> / year</small></strong><p>Paid upfront. Save 20%.</p></div></div></div></li>
-        </ol>
+        <div className="vs-pcard-head vs-journey-head"><span className="vs-pill">Start here</span><p className="vs-pcard-price">$1,000<span> / first 30 days</span></p><p className="vs-pcard-annual">Didn’t work? We meet for 15 minutes and refund you in full.</p></div>
         <div className="vs-journey-foot"><ul className="vs-pcard-list">{INCLUDED.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul><div className="vs-journey-cta"><Link className="vs-pcard-cta vs-pcard-cta-red" href="/book">Book a call to start <ArrowUpRight size={15} aria-hidden="true" /></Link><p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p></div></div>
-      </article></section>
+      </article>
+      <p className="vs-journey-next"><span>Next</span>If it works, continue at $1,000 a month, or $9,600 a year upfront.</p></section>
       <p className="vs-container vs-pricing-fine">Online card payment isn’t switched on yet. We arrange payment after your call, so nothing is charged without you agreeing first.</p>
       <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-pill">Questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
         ['How do I start?', 'Book a 30-minute call and bring one decision you’re facing. If VANTAGE fits, you pay $1,000 for your first month and we set up your workspace together.'],

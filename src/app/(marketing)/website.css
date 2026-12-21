@@ -832,25 +832,13 @@
 .vsite .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); color:var(--vs-on-red); }
 .vsite .vs-pcard-featured .vs-pill { border-color:transparent; background:color-mix(in srgb,var(--vs-on-red) 22%,transparent); color:var(--vs-on-red); }
 .vsite .vs-pcard-annual { margin-top:8px; font-size:13px; opacity:.85; }
-.vsite .vs-journey { max-width:1000px; }
+.vsite .vs-journey { max-width:860px; }
+.vsite .vs-journey-next { display:flex; gap:14px; align-items:baseline; margin-top:18px; padding:0 12px; font-size:14px; color:var(--muted-foreground); }
+.vsite .vs-journey-next span { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--brand-accent); }
 .vsite .vs-journey-head { min-height:0; }
-.vsite .vs-journey-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:14px 4px 0; padding:0; list-style:none; }
-.vsite .vs-journey-steps>li { position:relative; display:flex; gap:14px; padding:20px; border:1px solid var(--border); border-radius:18px; }
-.vsite .vs-journey-steps>li+li::before { content:"→"; position:absolute; left:-15px; top:50%; transform:translate(-50%,-50%); width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:var(--vs-white); border:1px solid var(--border); font-size:13px; color:var(--brand-accent); }
-.vsite .vs-journey-steps>li>div { flex:1; min-width:0; }
-.vsite .vs-journey-num { flex:none; font-size:12px; font-weight:600; color:var(--brand-accent); }
-.vsite .vs-journey-steps h3 { margin:8px 0 8px; font-size:19px; }
-.vsite .vs-journey-steps p { font-size:14px; line-height:1.5; color:var(--muted-foreground); }
-.vsite .vs-journey-options { display:flex; align-items:center; gap:14px; margin-top:10px; }
-.vsite .vs-journey-options>div { flex:1; padding:14px; border-radius:14px; background:var(--depth-1); }
-.vsite .vs-journey-options strong { display:block; font-size:24px; font-weight:600; letter-spacing:-.03em; }
-.vsite .vs-journey-options small { font-size:12px; font-weight:500; letter-spacing:0; color:var(--muted-foreground); }
-.vsite .vs-journey-options p { margin-top:4px; font-size:13px; }
-.vsite .vs-journey-or { font-size:12px; color:var(--muted-foreground); }
 .vsite .vs-journey-foot { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:24px; align-items:start; margin-top:8px; }
 .vsite .vs-journey-cta { padding:20px 6px 0; }
-@media (max-width:860px) { .vsite .vs-journey-steps, .vsite .vs-journey-foot { grid-template-columns:1fr; } .vsite .vs-journey-steps>li+li::before { left:50%; top:-15px; content:"↓"; } }
-@media (max-width:600px) { .vsite .vs-journey-options { flex-direction:column; align-items:stretch; } .vsite .vs-journey-or { text-align:center; } }
+@media (max-width:860px) { .vsite .vs-journey-foot { grid-template-columns:1fr; } .vsite .vs-journey-next { flex-direction:column; gap:4px; } }
 .vsite .vs-pricing-fine { max-width:1100px; margin-top:22px; font-size:12px; color:var(--muted-foreground); text-align:center; }
 .vsite .vs-compare { max-width:1100px; padding-block:120px 40px; }
 .vsite .vs-compare-intro { margin-bottom:36px; text-align:center; }
