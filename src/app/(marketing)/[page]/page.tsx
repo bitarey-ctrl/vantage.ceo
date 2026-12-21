@@ -6,11 +6,12 @@ import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { DecisionExample } from '@/components/marketing/Landing';
 import { ProductDemo } from '@/components/marketing/ProductDemo';
 import { MeetingBooking } from '@/components/marketing/MeetingBooking';
+import { PlanToggle } from '@/components/marketing/PlanToggle';
 
 const pages = {
   product: { title: 'How VANTAGE works', description: 'VANTAGE starts from your business context, connects the outside changes that touch it, and helps you make and record the decision.' },
   'use-cases': { title: 'Who VANTAGE is for', description: 'Decision intelligence for founder-led companies. Pricing, competition, trade, expansion and risk decisions, with illustrative examples.' },
-  pricing: { title: 'Pricing', description: 'Start with one month for $1,000, money-back guaranteed. Then $1,000 a month, or $9,600 a year upfront.' },
+  pricing: { title: 'Pricing', description: 'Starter month: $1,000 for your first 30 days, with a full refund if it isn’t the right fit. Then $1,000 a month, or $9,600 a year.' },
   about: { title: 'Our story', description: 'Why VANTAGE exists: help founders and CEOs decide with the full picture and learn honestly from the calls they make.' },
   trust: { title: 'Trust and security', description: 'What VANTAGE stores, who processes it, how to delete it, and how to read an AI analysis before relying on it.' },
   privacy: { title: 'Privacy', description: 'How VANTAGE collects, uses and protects your information, in plain language.' },
@@ -62,12 +63,22 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
       ].map(([label, title, change, action]) => <section className="vs-container vs-page-section vs-split" key={label}><div><span className="vs-kicker">{label}</span><h2>{title}</h2></div><div><span className="vs-kicker">An illustrative situation</span><p>{change}</p><p>{action}</p></div></section>)}<NextStep />
     </>}
     {page === 'pricing' && <>
-      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>30 days. $1,000.<br /><em>Your money back if it doesn’t work.</em></h1><p>Bring a real decision. If VANTAGE doesn’t find a critical blind spot in it, we meet for 15 minutes and refund you in full.</p></section>
-      <section className="vs-container vs-journey"><article className="vs-pcard vs-pcard-featured">
-        <div className="vs-pcard-head vs-journey-head"><span className="vs-pill">Start here</span><p className="vs-pcard-price">$1,000<span> / first 30 days</span></p><p className="vs-pcard-annual">Didn’t work? We meet for 15 minutes and refund you in full.</p></div>
-        <div className="vs-journey-foot"><ul className="vs-pcard-list">{INCLUDED.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul><div className="vs-journey-cta"><Link className="vs-pcard-cta vs-pcard-cta-red" href="/book">Book a call to start <ArrowUpRight size={15} aria-hidden="true" /></Link><p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p></div></div>
-      </article>
-      <p className="vs-journey-next"><span>Next</span>If it works, continue at $1,000 a month, or $9,600 a year upfront.</p></section>
+      <section className="vs-container vs-pricing-hero"><span className="vs-pill">Pricing</span><h1>30 days. $1,000.<br /><em>One real decision, seen whole.</em></h1><p>Bring the decision you’re facing now. VANTAGE works through it with your company’s context and the changes around it. <strong>Not the right fit? You get a full refund after a 15-minute call.</strong></p></section>
+      <section className="vs-container vs-pricing-grid vs-pricing-two">
+        <article className="vs-pcard vs-pcard-featured">
+          <div className="vs-pcard-head"><span className="vs-pill">Starter month</span><p className="vs-pcard-price">$1,000<span> / first 30 days</span></p><p className="vs-pcard-annual"><strong>Full refund</strong> after a 15-minute call if it isn’t the right fit.</p></div>
+          <p className="vs-pcard-for">Your workspace, set up with you, and your first strategic decision worked through.</p>
+          <Link className="vs-pcard-cta vs-pcard-cta-red" href="/book">Book a call to start <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <ul className="vs-pcard-list">{INCLUDED.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul>
+          <p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p>
+        </article>
+        <article className="vs-pcard">
+          <div className="vs-pcard-head"><span className="vs-pill">Ongoing</span><PlanToggle /></div>
+          <p className="vs-pcard-for">After your starter month. Everything keeps running, and your decision history keeps building.</p>
+          <Link className="vs-pcard-cta" href="/book">Talk to the founder <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <ul className="vs-pcard-list"><li><Check size={14} aria-hidden="true" />Everything in your starter month</li><li><Check size={14} aria-hidden="true" />Every past decision kept, with its reasoning and outcome</li><li><Check size={14} aria-hidden="true" />Monthly or annual, your choice</li></ul>
+        </article>
+      </section>
       <p className="vs-container vs-pricing-fine">Online card payment isn’t switched on yet. We arrange payment after your call, so nothing is charged without you agreeing first.</p>
       <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-pill">Questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
         ['How do I start?', 'Book a 30-minute call and bring one decision you’re facing. If VANTAGE fits, you pay $1,000 for your first month and we set up your workspace together.'],

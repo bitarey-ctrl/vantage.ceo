@@ -1715,3 +1715,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Founder found v2 too complicated. Pricing page now leads with one offer: $1,000 for the first 30 days, full refund after a 15-minute meeting if it didn't work; one "Next" line underneath (continue at $1,000/month or $9,600/year). Removed the two-step layout. Founder band on the homepage cut to two rows to match.
 **Verification:** tsc clean; `next build` passes; pricing screenshots (light, dark, 390px) reviewed; no JS errors or overflow.
 **Status:** On branch `preview/single-retainer` for founder review. Not on main.
+
+## 2026-12-21 — Preview v4: two pricing cards with a monthly/annual switch
+**Files changed:** `src/app/(marketing)/[page]/page.tsx`, `src/components/marketing/PlanToggle.tsx` (new, client component), `src/components/marketing/Landing.tsx`, `src/app/(marketing)/website.css`, this log.
+**What was done:** Pricing headline reworded so it doesn't suggest failure ("30 days. $1,000. One real decision, seen whole."), refund line in bold in the intro. Two cards: "Starter month" ($1,000 for the first 30 days, full refund after a 15-minute call if it isn't the right fit) and "Ongoing" with a Monthly/Annual switch ($1,000/month, cancel any time / $9,600/year upfront, about $800 a month). Removed the "Next" line and leftover journey styles.
+**Verification:** tsc clean; `next build` passes; switch tested in headless Chrome (shows $9,600 / year after clicking Annual); pricing screenshots in light, dark and 390px reviewed; no JS errors or overflow.
+**Status:** On branch `preview/single-retainer` for founder review. Not on main.

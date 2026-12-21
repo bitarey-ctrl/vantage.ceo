@@ -832,13 +832,14 @@
 .vsite .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); color:var(--vs-on-red); }
 .vsite .vs-pcard-featured .vs-pill { border-color:transparent; background:color-mix(in srgb,var(--vs-on-red) 22%,transparent); color:var(--vs-on-red); }
 .vsite .vs-pcard-annual { margin-top:8px; font-size:13px; opacity:.85; }
-.vsite .vs-journey { max-width:860px; }
-.vsite .vs-journey-next { display:flex; gap:14px; align-items:baseline; margin-top:18px; padding:0 12px; font-size:14px; color:var(--muted-foreground); }
-.vsite .vs-journey-next span { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--brand-accent); }
-.vsite .vs-journey-head { min-height:0; }
-.vsite .vs-journey-foot { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:24px; align-items:start; margin-top:8px; }
-.vsite .vs-journey-cta { padding:20px 6px 0; }
-@media (max-width:860px) { .vsite .vs-journey-foot { grid-template-columns:1fr; } .vsite .vs-journey-next { flex-direction:column; gap:4px; } }
+.vsite .vs-pricing-two { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:900px; }
+.vsite .vs-pricing-hero>p strong { color:var(--foreground); font-weight:600; }
+.vsite .vs-pcard-annual strong { font-weight:700; }
+.vsite .vs-plan-toggle { display:inline-flex; gap:2px; margin-top:14px; padding:3px; border:1px solid var(--border); border-radius:999px; background:var(--vs-white); }
+.vsite .vs-plan-toggle button { min-height:34px; padding:0 14px; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted-foreground); }
+.vsite .vs-plan-toggle button[aria-pressed=true] { background:var(--vs-ink); color:var(--background); }
+.vsite .vs-plan-toggle button span { margin-left:4px; font-weight:500; opacity:.8; }
+.vsite .vs-pcard-head .vs-pcard-price { margin-top:22px; }
 .vsite .vs-pricing-fine { max-width:1100px; margin-top:22px; font-size:12px; color:var(--muted-foreground); text-align:center; }
 .vsite .vs-compare { max-width:1100px; padding-block:120px 40px; }
 .vsite .vs-compare-intro { margin-bottom:36px; text-align:center; }
