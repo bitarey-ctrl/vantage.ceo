@@ -1794,3 +1794,13 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Founder's copy in the hero: h1 "Your company records every invoice. It records none of its decisions.", subhead "VANTAGE grounds every strategic call in your actual margins, limits and past calls, before you commit.", side text about context in your head / Slack thread; "General AI starts with a blank page…" moved under the buttons as a small note. The scroll statement section below used the same sentence, so it now reads "Six months later, no one remembers why." Hero h1 scaled down to fit the longer line. Billing migration numbered 046 so it doesn't clash with 040–045 on the founder's local `codex/advisor-reliability` branch (not on GitHub).
 **Verification:** tsc clean, `next build` passes, hero checked at 1440 and 390 px, sandbox zoom re-tested.
 **Status:** LIVE (pushed to main with the founder's go-ahead).
+
+## 2026-12-24 — LIVE: booking page moved from Google Calendar to Cal.com
+**Files changed:** `src/components/marketing/CalScheduler.tsx` (new), `src/components/marketing/MeetingBooking.tsx`, `src/app/(marketing)/[page]/page.tsx`, `src/app/(marketing)/website.css`, this log.
+**What was done:**
+- /book now embeds the founder's Cal.com event `vantage.ceo/walkthrough` (account bita@vantage.ceo) with Cal.com's own embed script, no package installed. It follows the day/night switch and uses `--brand-accent`. If the script can't load, the page says so and the direct link and email link still work.
+- The link is set in `[page]/page.tsx`; `NEXT_PUBLIC_VANTAGE_BOOKING_URL` is no longer read.
+- The nav no longer covers the top of the calendar when it opens. Copy says "video call" instead of Google Meet.
+- Cal.com settings: 30 min, Cal Video (Google Meet needs a Google destination calendar; bookings go to the Outlook calendar for bita@vantage.ceo), same hours as before (17:30–02:30 Tehran, daily), 12 hours' notice, decision question and company website required.
+**Verification:** tsc clean (src), `next build` passes, calendar loads at 1440 and 390 px in night mode and at 1440 px in day mode.
+**Status:** LIVE on main.

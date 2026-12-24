@@ -16,7 +16,7 @@ const pages = {
   trust: { title: 'Trust and security', description: 'What VANTAGE stores, who processes it, how to delete it, and how to read an AI analysis before relying on it.' },
   privacy: { title: 'Privacy', description: 'How VANTAGE collects, uses and protects your information, in plain language.' },
   terms: { title: 'Terms of use', description: 'The plain-language terms for using VANTAGE.' },
-  book: { title: 'Book a call · 30 minutes', description: 'A 30-minute call with VANTAGE’s founder on Google Meet. Bring one real decision you are weighing.' },
+  book: { title: 'Book a call · 30 minutes', description: 'A 30-minute call with VANTAGE’s founder by video. Bring one real decision you are weighing.' },
   contact: { title: 'Contact VANTAGE', description: 'Talk to VANTAGE about your company’s next decision, pricing or a product question.' },
 } as const;
 
@@ -144,7 +144,7 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
         ['Ending use', 'You can stop at any time and ask us to delete your data. We may suspend accounts that break these terms.'],
       ].map(([title, body]) => <section className="vs-container vs-page-section vs-reading" key={title}><h2>{title}</h2><p>{body}</p></section>)}
     </>}
-    {page === 'book' && <MeetingBooking bookingUrl={process.env.NEXT_PUBLIC_VANTAGE_BOOKING_URL || 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2ofkTSyqOlugiB54pmbn74qfP1AVI6qbn2kMtEimJDM7e6lnhWIBI1nYKebqWdFtZjDJAI7GQH?gv=true'} />}
+    {page === 'book' && <MeetingBooking calLink="vantage.ceo/walkthrough" />}
     {page === 'contact' && <>
       <Intro kicker="Direct access to the founder" title={<>Let’s talk about<br /><em>your next decision.</em></>}>Tell me what you’re building, what changed and which decision you’re weighing. I’ll help you see whether VANTAGE fits.</Intro>
       <section className="vs-container vs-page-section vs-split"><div><span className="vs-kicker">Bita · Founder, VANTAGE</span><h2>A real conversation.<br /><em>Start here.</em></h2><Link href="/book" className="vs-button">Book a 30-minute conversation <ArrowUpRight size={17} /></Link><a href="mailto:bita@vantage.ceo?subject=VANTAGE%20conversation" className="vs-text-link">bita@vantage.ceo <ArrowUpRight size={17} /></a></div><div><h3>A useful first message</h3><p>Your company and role. One decision you’re facing. The market or competitor change behind it. That’s enough to start.</p><p>For an existing account, include the page where you’re stuck and what you expected to happen. Please keep passwords and private customer data out of your message.</p><Link href="/pricing" className="vs-text-link">See pricing and the guarantee <ArrowRight size={16} /></Link></div></section>
