@@ -73,6 +73,52 @@ export function Landing() {
         .to(letters, { '--vs-story-settle': '100%', duration: .2, stagger: .018, ease: 'none' }, .18);
       gsap.from('[data-source-card]', { x: i => (i - 1) * 35, y: i => 28 + i * 18, rotation: i => (i - 1) * 5, stagger: .08, scrollTrigger: { trigger: '.vs-signal-scene', start: 'top 90%', end: 'center 55%', scrub: 1 } });
     });
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 861px)', () => {
+      // Tall stage, sticky frame (no pinning, so the page never locks). Scrolling opens the
+      // sandbox to fill the screen, holds while you use it, then closes back to card size.
+      const stage = root.current?.querySelector<HTMLElement>('.vs-hero-stage');
+      const frame = root.current?.querySelector<HTMLElement>('[data-hero-frame]');
+      if (!stage || !frame) return;
+      const fill = () => {
+        const w = frame.offsetWidth, h = frame.offsetHeight;
+        return Math.min(window.innerWidth / w, (window.innerHeight - 16) / h);
+      };
+      const HOLD_FROM = .36, HOLD_TO = .74;
+      const tl = gsap.timeline({ defaults: { ease: 'power1.inOut' }, scrollTrigger: {
+        trigger: stage, start: 'top 60%', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+        onUpdate: self => { frame.dataset.hold = self.progress > HOLD_FROM && self.progress < HOLD_TO ? '1' : ''; },
+      } })
+        .to(frame, { scale: fill, borderRadius: 0, duration: .4 })
+        .to(frame, { duration: .3 })
+        .to(frame, { scale: 1, borderRadius: 20, duration: .3 });
+
+      // While the sandbox fills the screen, the wheel scrolls inside it first; at its top or
+      // bottom the page takes over again (stopPropagation keeps Lenis from also moving the page).
+      const onWheel = (e: WheelEvent) => {
+        if (frame.dataset.hold !== '1') return;
+        const screen = frame.querySelector<HTMLElement>('.vx-screen');
+        if (!screen || screen.scrollHeight <= screen.clientHeight + 1) return;
+        const dy = e.deltaY;
+        const can = dy > 0 ? screen.scrollTop + screen.clientHeight < screen.scrollHeight - 1 : screen.scrollTop > 0;
+        if (!can) return;
+        e.preventDefault(); e.stopPropagation();
+        screen.scrollTop += dy;
+      };
+      frame.addEventListener('wheel', onWheel, { passive: false });
+
+      // "Explore the live sandbox" lands where the sandbox is open full-screen.
+      const onLink = (e: MouseEvent) => {
+        const a = (e.target as HTMLElement).closest?.('a[href="#sandbox"]');
+        if (!a) return;
+        e.preventDefault();
+        const st = tl.scrollTrigger;
+        if (!st) return;
+        const y = st.start + (st.end - st.start) * ((HOLD_FROM + HOLD_TO) / 2 - .04);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      };
+      document.addEventListener('click', onLink);
+      return () => { frame.removeEventListener('wheel', onWheel); document.removeEventListener('click', onLink); delete frame.dataset.hold; };
+    });
     return () => mm.revert();
   }, { scope: root, dependencies: [motionEnabled], revertOnUpdate: true });
   return <main id="main" ref={root}>

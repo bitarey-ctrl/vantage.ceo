@@ -1775,3 +1775,16 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 - Released to main together with the preview work: rules, rule-first signals, Pre-mortem, 90-day review, Advisor's first draft.
 **Verification:** tsc clean, `next build` passes; local mock account checked Today, Signals, a decision and Company at 1440 and 390 px (no text under 11px, no page errors); sandbox flow tested by script on desktop and phone (link jumps to it, sliders recompute, both options, page wheel scroll works).
 **Status:** LIVE on main. Migration 040 already applied by founder. Optional env var: `ANTHROPIC_MODEL`.
+
+## 2026-12-24 — Polar payments, sandbox scroll zoom restored
+**Files changed:** `src/lib/billing/polar.ts` (new), `src/app/api/billing/checkout/route.ts` (new), `src/app/api/billing/webhook/route.ts` (new), `src/app/api/billing/portal/route.ts` (new), `supabase/migrations/046_billing_polar.sql` (new), `src/app/(marketing)/[page]/page.tsx`, `src/components/marketing/PlanToggle.tsx`, `src/components/marketing/Landing.tsx`, `src/components/marketing/DecisionSandbox.tsx`, `src/app/(marketing)/website.css`, `public/comparison/ledger.js`, `src/lib/workspace/page.ts`, this log.
+**What was done:**
+- Polar (founder asked to connect polar.sh/dashboard/vantageceo). Created three products in the Polar dashboard: VANTAGE Starter month ($1,000 one-time, 03d6e1ea…), VANTAGE Monthly ($1,000/mo, e7c1cdb6…), VANTAGE Annual ($9,600/yr, 4c2b04bd…). No SDK installed: REST calls with fetch.
+  - `GET /api/billing/checkout?plan=starter|monthly|annual` creates a Polar checkout (linked to the account when signed in, else by email) and redirects. Without `POLAR_ACCESS_TOKEN` it sends people to /book, so nothing breaks before setup.
+  - `POST /api/billing/webhook` verifies Standard Webhooks signatures, logs every event in `billing_events`, and writes billing state to the profile (order.paid, order.refunded, subscription.*). Matches by account id, else by email.
+  - `GET /api/billing/portal` opens Polar's customer portal.
+  - Pricing page: quiet pay links under each card (starter; monthly/annual follows the toggle); fine print updated. App shows a "Payment received" toast after checkout.
+  - Nothing in the app is gated by payment (free feedback users keep access).
+- Landing: brought back the scroll zoom on the sandbox: it opens to fill the screen, holds while the wheel scrolls inside it, then the page continues and it shrinks back. "Explore the live sandbox" lands on the open state. Phones and reduced motion keep the plain, full-height sandbox.
+**Verification:** tsc clean, `next build` passes. Zoom tested by script at 1440px (scale 1→1.33→1, inner scroll then page scroll, buttons work while open). Webhook tested locally with a signed order.paid and subscription.active (200, profile updated), a bad signature (403), checkout without token (→ /book), bad plan (→ /pricing).
+**Status:** Committed; waiting on founder's OK to push to main. **Founder actions:** run migration 046_billing_polar.sql; in Polar create an access token (scopes checkouts:write, customer_sessions:write) and a webhook to https://www.vantage.ceo/api/billing/webhook; add `POLAR_ACCESS_TOKEN` and `POLAR_WEBHOOK_SECRET` in Vercel (Production) and redeploy.

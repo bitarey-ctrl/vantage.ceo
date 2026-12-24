@@ -116,6 +116,8 @@ export function DecisionSandbox() {
 
   function keepInView() {
     const el = root.current; if (!el) return;
+    const screen = el.querySelector<HTMLElement>('.vx-screen');
+    if (screen && screen.scrollHeight > screen.clientHeight + 1) { screen.scrollTop = 0; return; }
     if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
   }
   function choose(i: number) {

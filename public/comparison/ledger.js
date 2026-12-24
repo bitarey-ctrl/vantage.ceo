@@ -113,3 +113,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
 });
 window.VantageDraft=Object.freeze({panel});
 })();
+
+// After a Polar checkout, /app?paid=1 confirms the payment once and cleans the address bar.
+(function paidNotice(){
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.get('paid')!=='1')return;
+    history.replaceState(null,'',location.pathname+location.hash);
+    let tries=0;
+    const show=()=>{if(document.querySelector('#toast')&&typeof toast==='function'){toast('Payment received. Thank you, your VANTAGE plan is active.');return;}if(++tries<40)setTimeout(show,250);};
+    show();
+  }catch{}
+})();

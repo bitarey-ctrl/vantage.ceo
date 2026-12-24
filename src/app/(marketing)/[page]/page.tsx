@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { DecisionExample } from '@/components/marketing/Landing';
 import { ProductDemo } from '@/components/marketing/ProductDemo';
 import { MeetingBooking } from '@/components/marketing/MeetingBooking';
-import { PlanToggle } from '@/components/marketing/PlanToggle';
+import { PlanToggle, PlanPayLink } from '@/components/marketing/PlanToggle';
 
 const pages = {
   product: { title: 'How VANTAGE works', description: 'VANTAGE starts from your business context, connects the outside changes that touch it, and helps you make and record the decision.' },
@@ -69,6 +69,7 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
           <div className="vs-pcard-head"><span className="vs-pill">Starter month</span><p className="vs-pcard-price">$1,000<span> / first 30 days</span></p><p className="vs-pcard-annual"><strong>Full refund</strong> after a 15-minute call if it isn’t the right fit.</p></div>
           <p className="vs-pcard-for">Your workspace, set up with you, and your first strategic decision worked through.</p>
           <Link className="vs-pcard-cta vs-pcard-cta-red" href="/book">Book a call to start <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <a className="vs-pcard-pay" href="/api/billing/checkout?plan=starter">Already had your call? Pay for your starter month</a>
           <ul className="vs-pcard-list">{INCLUDED.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul>
           <p className="vs-pcard-bonus"><strong>Bonus</strong> A free written breakdown of your decision</p>
         </article>
@@ -76,10 +77,11 @@ export default async function PublicPage({ params }: { params: Promise<{ page: s
           <div className="vs-pcard-head"><span className="vs-pill">Ongoing</span><PlanToggle /></div>
           <p className="vs-pcard-for">After your starter month. Everything keeps running, and your decision history keeps building.</p>
           <Link className="vs-pcard-cta" href="/book">Talk to the founder <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <PlanPayLink />
           <ul className="vs-pcard-list"><li><Check size={14} aria-hidden="true" />Everything in your starter month</li><li><Check size={14} aria-hidden="true" />Every past decision kept, with its reasoning and outcome</li><li><Check size={14} aria-hidden="true" />Monthly or annual, your choice</li></ul>
         </article>
       </section>
-      <p className="vs-container vs-pricing-fine">Online card payment isn’t switched on yet. We arrange payment after your call, so nothing is charged without you agreeing first.</p>
+      <p className="vs-container vs-pricing-fine">Payments run securely through Polar, our payment provider. Most people pay after their call, so nothing is charged without you agreeing first.</p>
       <section className="vs-section vs-container vs-faq-layout"><div><span className="vs-pill">Questions</span><h2>Straight answers.</h2><Link href="/book" className="vs-text-link">Book a 30-minute call <ArrowUpRight size={16} /></Link></div><div className="vs-faq">{[
         ['How do I start?', 'Book a 30-minute call and bring one decision you’re facing. If VANTAGE fits, you pay $1,000 for your first month and we set up your workspace together.'],
         ['How does the guarantee work?', GUARANTEE + ' The 30 days start when your workspace is set up.'],

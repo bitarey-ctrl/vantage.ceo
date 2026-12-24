@@ -822,6 +822,8 @@
 .vsite .vs-pcard-for { min-height:48px; margin:16px 10px 14px; font-size:14px; line-height:1.45; color:var(--muted-foreground); }
 .vsite .vs-pcard-cta { display:flex; align-items:center; justify-content:center; gap:10px; margin-inline:4px; min-height:46px; border-radius:999px; background:var(--vs-ink); color:var(--background); font-size:13px; font-weight:600; box-shadow:inset 0 1px color-mix(in srgb,var(--vs-shine) 18%,transparent),0 6px 16px -8px color-mix(in srgb,var(--vs-frame-shadow) 60%,transparent); transition:transform .2s ease,opacity .2s ease; }
 .vsite .vs-pcard-cta:hover { transform:translateY(-1px); opacity:.92; }
+.vsite .vs-pcard-pay { display:flex; align-items:center; justify-content:center; min-height:44px; margin-top:-4px; font-size:13px; color:var(--muted-foreground); text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb,currentColor 35%,transparent); }
+.vsite .vs-pcard-pay:hover { color:var(--foreground); }
 .vsite .vs-pcard-cta-red { background:linear-gradient(180deg,color-mix(in srgb,var(--vs-red-panel) 80%,black),color-mix(in srgb,var(--vs-red-panel) 60%,black)); color:var(--vs-on-red); }
 .vsite .vs-pcard-list { margin:20px 10px 0; padding:0; list-style:none; }
 .vsite .vs-pcard-list li { display:flex; gap:10px; margin-block:10px; font-size:14px; line-height:1.4; }
@@ -883,7 +885,10 @@
 
 /* Desktop, motion on: tall stage with a sticky full-screen frame (see Landing.tsx). */
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
-  /* The sandbox is interactive, so it no longer zooms with scroll: it stays a normal block. */
+  .vsite .vs-hero-field[data-motion=on] .vs-hero-stage { height:280vh; padding-bottom:0; }
+  .vsite .vs-hero-field[data-motion=on] .vs-hero-sticky { position:sticky; top:0; display:grid; place-items:center; height:100vh; overflow:hidden; }
+  /* At card size the sandbox screen has a fixed height so the whole card fits the screen when it opens; its content scrolls inside. */
+  .vsite .vs-hero-field[data-motion=on] .vs-sandbox-app .vx-screen { height:min(440px, calc(100vh - 220px)); min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 }
 .vsite[data-theme=night] .vs-pcard-head { background:var(--depth-2); }
 .vsite[data-theme=night] .vs-pcard-featured .vs-pcard-head { background:radial-gradient(130% 150% at 0% 0%,color-mix(in srgb,var(--vs-red-panel) 85%,black) 0%,color-mix(in srgb,var(--vs-red-panel) 62%,black) 55%,color-mix(in srgb,var(--vs-red-panel) 38%,black) 100%); }
