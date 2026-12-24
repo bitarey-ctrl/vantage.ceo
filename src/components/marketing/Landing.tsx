@@ -14,7 +14,7 @@ export const SIGNUP_HREF = '/signup';
 export const BOOK_HREF = '/book';
 export const RETAINER_PRICE = '$1,000';
 
-const storyLines = ['Your company records every invoice.', 'It records none of its decisions.'];
+const storyLines = ['Six months later,', 'no one remembers why.'];
 
 const examples = [
   { label: 'Signal', kicker: 'What changed', title: 'A competitor introduces usage-based pricing.', body: 'A new pricing model is a signal. It isn’t evidence that your customers want the same thing.', note: 'Go back to the source', detail: 'Check the allowance, overage charges and which customers the announcement applies to.' },
@@ -123,7 +123,7 @@ export function Landing() {
   }, { scope: root, dependencies: [motionEnabled], revertOnUpdate: true });
   return <main id="main" ref={root}>
     <section className="vs-hero-field vs-texture-field" data-motion={motionEnabled ? 'on' : 'off'}>
-      <div className="vs-hero2 vs-container" data-hero-copy><span className="vs-kicker"><i className="vs-dot" />The strategic context engine for operating CEOs</span><div className="vs-hero2-row"><div className="vs-hero2-main"><h1>Are you making<br /><span>the right call?</span></h1><p className="vs-hero-hook">General AI starts with a blank page.<br /><strong>VANTAGE starts with your company’s live context.</strong></p></div><div className="vs-hero2-side"><p>VANTAGE connects your internal margins and limits with external market shifts, so you stress-test the call before you commit.</p><div className="vs-actions"><Link className="vs-button" href={BOOK_HREF}>Stress-test a real decision <ArrowUpRight size={16} aria-hidden="true" /></Link><a className="vs-text-link" href="#sandbox">Explore the live sandbox (no login) <ArrowRight size={16} aria-hidden="true" /></a></div></div></div></div>
+      <div className="vs-hero2 vs-container" data-hero-copy><span className="vs-kicker"><i className="vs-dot" />The strategic context engine for operating CEOs</span><div className="vs-hero2-row"><div className="vs-hero2-main"><h1>Your company records every invoice.<br /><span>It records none of its decisions.</span></h1><p className="vs-hero-hook">VANTAGE grounds every strategic call in your actual margins, limits and past calls, <strong>before you commit.</strong></p></div><div className="vs-hero2-side"><p>The context lives in your head. Market shifts live in your inbox. Decisions happen in a Slack thread, and six months later no one remembers why.</p><div className="vs-actions"><Link className="vs-button" href={BOOK_HREF}>Stress-test a real decision <ArrowUpRight size={16} aria-hidden="true" /></Link><a className="vs-text-link" href="#sandbox">Explore the live sandbox (no login) <ArrowRight size={16} aria-hidden="true" /></a></div><p className="vs-hero-note">General AI starts with a blank page. VANTAGE starts with your company’s live context.</p></div></div></div>
       <div className="vs-hero-stage"><div className="vs-hero-sticky"><div className="vs-hero-frame" data-hero-frame><DecisionSandbox /></div></div></div>
       <div className="vs-hero-base vs-container"><span>For founders and operating CEOs.<br /><strong>Built around the decisions you carry.</strong></span><div className="vs-hero-topics"><span>Your context</span><span>Outside change</span><span>The decision</span><span>The record</span></div><button className="vs-motion-control" aria-pressed={!motionEnabled} onClick={() => setMotionEnabled(v => !v)}>{motionEnabled ? <Pause size={12} /> : <Play size={12} />}{motionEnabled ? 'Pause motion' : 'Play motion'}</button></div>
     </section>
