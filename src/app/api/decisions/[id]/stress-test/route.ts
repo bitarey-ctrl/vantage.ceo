@@ -1,0 +1,96 @@
+import { NextResponse } from 'next/server';
+import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { canAccess, getPlanAccess, type Plan } from '@/lib/plan';
+import { callClaude } from '@/lib/ai/claude';
+import { EVENTS, logEvent } from '@/lib/analytics/log-event';
+import { workspaceSupport } from '@/lib/workspace/contract';
+import { stressTest, type EngineInput } from '@/lib/decisions/engine';
+
+export const maxDuration = 180;
+const headers = { 'Cache-Control': 'no-store' };
+const json = (value: unknown, status = 200) => NextResponse.json(value, { status, headers });
+const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const RUNS_PER_HOUR = 10;
+
+type Option = { title?: string; description?: string; expected?: string; reasonRejected?: string; comparisonChoice?: unknown };
+const options = (v: unknown) => (Array.isArray(v) ? (v as Option[]) : []).filter((o) => o && typeof o === 'object');
+const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null);
+const names = (v: unknown) => (Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [])
+  .map((c) => (typeof c === 'string' ? c : String((c as { name?: string })?.name ?? '')).trim()).filter(Boolean).slice(0, 10);
+
+/** Runs the full decision engine on one open decision. Saves only the blind spots, on that decision. */
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    if (!isUuid(id)) return json({ error: 'Decision not found.' }, 404);
+    const origin = request.headers.get('origin');
+    if (origin && URL.canParse(origin) && new URL(origin).host !== request.headers.get('host')) return json({ error: 'This action must come from your VANTAGE workspace.' }, 403);
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) return json({ error: 'Sign in again to continue.' }, 401);
+
+    const { data: profile } = await supabase.from('profiles').select('company_name, plan, trial_ends_at, business_model, geography, industry').eq('id', user.id).maybeSingle();
+    if (!canAccess('blind_spots', getPlanAccess((profile?.plan ?? 'trial') as Plan, profile?.trial_ends_at ?? null))) return json({ error: 'Your current plan does not include this.' }, 403);
+
+    const { data: decision } = await supabase.from('decisions').select('id, title, description, deadline, status, source, source_id, known_context, open_questions, alternatives_considered').eq('id', id).eq('profile_id', user.id).maybeSingle();
+    if (!decision) return json({ error: 'Decision not found.' }, 404);
+    if (decision.status !== 'open') return json({ error: 'This choice is already recorded. Reconsider it in a new decision.' }, 409);
+
+    // Guards the bill against a stuck button, not normal use. Fails open.
+    const admin = await createAdminClient();
+    const { count } = await admin.from('feature_events').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('event', EVENTS.blind_spot_scan).gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
+    if ((count ?? 0) >= RUNS_PER_HOUR) return json({ error: 'You’ve run a lot of these in the last hour. Try again a little later.' }, 429);
+
+    const [contextRes, workspaceRes, triageRes, pastRes] = await Promise.all([
+      supabase.from('ceo_context').select('*').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('decision_workspaces').select('support').eq('decision_id', id).eq('profile_id', user.id).maybeSingle(),
+      supabase.from('signal_triages').select('signal:signals(id, title, what_happened, source, published_at)').eq('profile_id', user.id).order('created_at', { ascending: false }).limit(20),
+      supabase.from('decisions').select('title, rationale, actual_outcome, alternatives_considered, updated_at').eq('profile_id', user.id).eq('status', 'decided').neq('id', id).order('updated_at', { ascending: false }).limit(8),
+    ]);
+    // Without the company context this would be a confident answer about nobody in particular.
+    if (contextRes.error || workspaceRes.error) return json({ error: 'Your company context could not be loaded, so nothing was analysed. Try again in a minute.' }, 502);
+    const c = (contextRes.data ?? {}) as Record<string, unknown>;
+    const parsed = workspaceSupport.safeParse(workspaceRes.data?.support ?? {});
+    const support = parsed.success ? parsed.data : workspaceSupport.parse({});
+    type Sig = { id: string; title: string; what_happened: string | null; source: string | null; published_at: string | null };
+    const signals = (triageRes.data ?? []).map((r) => r.signal as unknown as Sig | null).filter((s): s is Sig => Boolean(s?.title));
+    signals.sort((a, b) => Number(b.id === decision.source_id) - Number(a.id === decision.source_id));
+
+    const input: EngineInput = {
+      decision: {
+        title: decision.title, whyNow: decision.description, goal: support.goal, limit: support.limit, deadline: decision.deadline,
+        known: decision.known_context, open: decision.open_questions, waiting: support.inaction,
+        options: options(decision.alternatives_considered).map((o) => ({ title: o.title || o.description || 'Untitled', gain: str(o.expected), giveUp: str(o.reasonRejected) })),
+        evidence: support.evidence.map((e) => ({ kind: e.kind, claim: e.claim, source: e.source, date: e.date })),
+      },
+      company: {
+        name: profile?.company_name ?? null, product: str(c.product_description), customers: str(c.target_customer),
+        focus: str(c.top_priority_other) || str(c.top_priority), revenueModel: str(c.revenue_model) || (profile?.business_model ?? null),
+        geography: str(c.geography_detail) || (profile?.geography ?? null), stage: str(c.arr_band), competitors: names(c.competitors), notes: str(c.additional_context),
+      },
+      rules: (Array.isArray(c.decision_rules) ? (c.decision_rules as { text?: unknown }[]) : []).map((r) => str(r?.text)).filter((r): r is string => Boolean(r)),
+      signals: signals.map((s) => ({ title: s.title, whatHappened: s.what_happened, source: s.source, date: s.published_at })),
+      past: (pastRes.data ?? []).map((p) => {
+        const picked = options(p.alternatives_considered).find((o) => o.comparisonChoice);
+        return { title: p.title, chosen: picked ? picked.title || picked.description || null : null, why: p.rationale, outcome: p.actual_outcome, date: p.updated_at };
+      }),
+    };
+
+    const started = Date.now();
+    const result = await stressTest(input, (prompt, maxTokens) => callClaude<unknown>(prompt, { maxTokens }));
+
+    let saved = false;
+    if (result.status !== 'need_more') {
+      const { data: row } = await supabase.from('decisions')
+        .update({ blind_spots: result.blindSpots.map(({ title, what, severity, category, check, evidence, alreadyKnown }) => ({ category, severity, title, description: what, check, evidence, alreadyKnown })) })
+        .eq('id', id).eq('profile_id', user.id).eq('status', 'open').select('id').maybeSingle();
+      saved = Boolean(row);
+    }
+    // Counts only, never decision text.
+    await logEvent(user.id, EVENTS.blind_spot_scan, { decision_id: id, engine: 1, status: result.status, problem: result.frame.problem, critical: result.blindSpots.filter((b) => b.severity === 'critical').length, count: result.blindSpots.length, ...result.checks, ms: Date.now() - started });
+    return json({ result, saved });
+  } catch (error) {
+    console.error('[POST /api/decisions/[id]/stress-test]', error instanceof Error ? error.message : 'Unknown error');
+    return json({ error: 'The stress test could not finish, so nothing is shown or saved. Try again in a minute.' }, 502);
+  }
+}

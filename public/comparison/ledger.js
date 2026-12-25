@@ -125,3 +125,44 @@ window.VantageDraft=Object.freeze({panel});
     show();
   }catch{}
 })();
+/* ---------- Stress test: the decision engine's result on an open decision ---------- */
+(function(){
+'use strict';
+const runs={};
+const LEVEL={critical:'Critical',important:'Important',minor:'Worth knowing'};
+const SOURCE={decision:'You wrote',company:'Company page',rule:'Your rule',outside:'Outside change',past:'Past decision',note:'Your notes'};
+function savedSpots(d){return (Array.isArray(d.blind_spots)?d.blind_spots:[]).filter(b=>b&&typeof b==='object'&&b.title);}
+function spot(b){const what=b.what||b.description||'',ev=Array.isArray(b.evidence)?b.evidence:[];
+ return `<li class="stress-spot stress-${b.severity==='critical'?'critical':'other'}"><p class="stress-level">${LEVEL[b.severity]||'Worth knowing'}${b.alreadyKnown?' · you already noted this':''}</p><h4>${esc(b.title)}</h4><p>${esc(what)}</p>${b.check?`<p class="small"><strong>Check this week:</strong> ${esc(b.check)}</p>`:''}${ev.length?`<details class="stress-why"><summary>What this rests on</summary><ul>${ev.map(e=>`<li><span>${esc(SOURCE[e.source]||'Source')}${e.date?' · '+esc(dateText(e.date)):''}</span>${esc(e.text)}</li>`).join('')}</ul></details>`:'<p class="small muted">An outside view. No saved fact supports it yet.</p>'}</li>`;}
+function spots(items){return items.length?`<ul class="stress-list">${items.map(spot).join('')}</ul>`:'';}
+function missing(items){return items&&items.length?`<h3>What we don’t know yet</h3><ul class="stress-missing">${items.map(m=>`<li><strong>${esc(m.what)}</strong>${m.changes?' '+esc(m.changes):''}${m.getIt?`<br><span class="small muted">How to find out: ${esc(m.getIt)}</span>`:''}</li>`).join('')}</ul>`:'';}
+function causes(items){const side=(l,x)=>x.length?`<br><span class="small muted">${l}: ${esc(x.join(' · '))}</span>`:'';return items&&items.length?`<details class="disclosure"><summary>Other ways to explain it</summary><div class="inside"><ul class="stress-missing">${items.map(c=>`<li><strong>${esc(c.cause)}</strong>${side('For',c.for)}${side('Against',c.against)}${c.tell?`<br><span class="small muted">You would see: ${esc(c.tell)}</span>`:''}</li>`).join('')}</ul></div></details>`:'';}
+function resultView(d,r){const v=r.verdict,k=r.checks,critical=r.blindSpots.filter(b=>b.severity==='critical').length;
+ if(r.status==='need_more')return `<h2>Not enough to judge this yet.</h2><p>We’d be guessing, so there is no answer here. These would change that.</p>${missing(r.missing)}<div class="draft-actions">${button('Run again','stress-run',d.id,'primary')}</div>`;
+ return `<h2>${esc(v.call)}</h2><p>${esc(v.why)}</p><p class="draft-basis">Confidence: ${esc(v.confidence)}. The choice is still yours; nothing has been selected.</p>
+ <dl class="draft-frame"><div><dt>The real question</dt><dd>${esc(r.frame.question)}</dd></div>${v.cause?`<div><dt>Likely behind it</dt><dd>${esc(v.cause)}</dd></div>`:''}${v.notThis?`<div><dt>Avoid</dt><dd>${esc(v.notThis)}</dd></div>`:''}<div><dt>Would change this</dt><dd>${esc(v.wouldChange)}</dd></div><div><dt>Do first</dt><dd>${esc(v.firstStep)}</dd></div></dl>
+ <h3>${critical?(critical===1?'One critical blind spot':critical+' critical blind spots'):'No critical blind spot found'}</h3>${spots(r.blindSpots)||'<p>Nothing here that you had not already covered.</p>'}
+ ${(v.knockOn||[]).length?`<h3>What this sets off</h3><ul class="stress-missing">${v.knockOn.map(k=>`<li>${esc(k.then)}${k.watch?`<br><span class="small muted">Watch for: ${esc(k.watch)}</span>`:''}</li>`).join('')}</ul>`:''}
+ ${missing(r.missing)}
+ ${causes(r.causes)}
+ <details class="disclosure"><summary>How this was reached</summary><div class="inside"><dl class="draft-frame">${[['From outside',r.views.outside],['From inside',r.views.inside],['The case against',r.views.against]].filter(x=>x[1]).map(([k,t])=>`<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join('')}${v.disagreement?`<div><dt>What settled it</dt><dd>${esc(v.disagreement)}</dd></div>`:''}</dl><p>Treated as: ${esc(r.frame.label)}. Used ${k.factsUsed} of ${k.factsKnown} saved facts.${k.findingsRemoved?` Removed ${k.findingsRemoved} finding${k.findingsRemoved===1?'':'s'} that did not pass our checks.`:''}</p>${r.leftOut.length?`<h4>Left out on purpose</h4><ul>${r.leftOut.map(l=>`<li>${esc(l.text)} <span class="muted">${esc(l.why)}</span></li>`).join('')}</ul>`:''}</div></details>
+ <div class="draft-actions">${!support(d).learning?button('Add the first step to my plan','stress-plan',d.id,'primary'):''}${button('Run again','stress-run',d.id)}</div>`;}
+function panel(d){if(!d)return '';const st=runs[d.id],old=savedSpots(d),wrap=(b,x='')=>`<section class="draft-panel stress-panel" ${x}><p class="draft-label">Stress test</p>${b}</section>`;
+ if(d.status!=='open')return old.length?wrap(`<h2>Blind spots found before you decided</h2>${spots(old)}`):'';
+ if(st?.status==='loading')return wrap('<p class="draft-wait">Reading it from outside, from inside and from the other side. This can take a minute or two.</p>','aria-live="polite"');
+ if(st?.status==='error')return wrap(`<p>${esc(st.error)}</p>${button('Try again','stress-run',d.id,'small')}`,'role="alert"');
+ if(st?.status==='ready')return wrap(resultView(d,st.result)+(st.result.status!=='need_more'&&!st.saved?'<p class="form-help">These blind spots could not be saved to the decision.</p>':''));
+ if(old.length)return wrap(`<h2>Blind spots from the last run</h2>${spots(old)}<div class="draft-actions">${button('Run again','stress-run',d.id)}</div>`);
+ return `<section class="draft-panel draft-quiet stress-panel"><p>See what you might be missing before you commit.</p>${button('Stress-test this decision','stress-run',d.id,'primary')}</section>`;}
+async function start(d){if(runs[d.id]?.status==='loading')return;runs[d.id]={status:'loading'};render();
+ try{const r=await request('/api/decisions/'+d.id+'/stress-test','POST',{});runs[d.id]={status:'ready',result:r.result,saved:r.saved};
+  // The saved record has a new version now. Refresh so the next edit does not read as a conflict.
+  if(r.saved)await load().catch(()=>{});}
+ catch(e){runs[d.id]={status:'error',error:e?.message||'The stress test could not finish. Try again in a minute.'};}
+ if(ui.view==='decisions'&&ui.id===d.id&&!dialog.open)render();}
+async function plan(d){const r=runs[d.id]?.result,s=support(d);if(!r?.verdict||s.learning)return;
+ s.learning={question:'Is this the right call? '+r.verdict.call,check:r.verdict.firstStep,trigger:r.verdict.wouldChange,date:''};await saveLocal();render();toast('Added to your next useful check.');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a!=='stress-run'&&a!=='stress-plan')return;const d=decision(b.dataset.id);if(!d)return;
+ if(a==='stress-run')start(d);else run(()=>plan(d));});
+window.VantageStress=Object.freeze({panel});
+})();

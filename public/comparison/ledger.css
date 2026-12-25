@@ -69,3 +69,16 @@
 .draft-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .draft-tag{margin-left:8px;font-size:13px;font-weight:500;color:var(--muted-foreground)}
 @media (max-width:560px){.draft-frame>div{grid-template-columns:1fr;gap:2px}.draft-panel{padding:16px}}
+/* Stress test */
+.stress-panel h3{margin:24px 0 8px;font-size:17px}
+.stress-panel h4{margin:0 0 4px;font-size:15px}
+.stress-panel p{line-height:1.5}
+.stress-list,.stress-missing{list-style:none;margin:0;padding:0}
+.stress-spot{padding:16px 0;border-top:1px solid var(--border)}
+.stress-spot p{margin:4px 0}
+.stress-level{font-size:13px;font-weight:600;color:var(--muted-foreground)}
+.stress-critical .stress-level{color:var(--brand-accent)}
+.stress-missing li{padding:12px 0;border-top:1px solid var(--border);line-height:1.5}
+.stress-why summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px;color:var(--muted-foreground)}
+.stress-why ul{margin:0;padding-left:20px;font-size:14px}
+.stress-why li span{display:block;font-size:13px;color:var(--muted-foreground)}

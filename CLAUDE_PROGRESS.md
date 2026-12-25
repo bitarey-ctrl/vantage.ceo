@@ -1804,3 +1804,14 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 - Cal.com settings: 30 min, Cal Video (Google Meet needs a Google destination calendar; bookings go to the Outlook calendar for bita@vantage.ceo), same hours as before (17:30–02:30 Tehran, daily), 12 hours' notice, decision question and company website required.
 **Verification:** tsc clean (src), `next build` passes, calendar loads at 1440 and 390 px in night mode and at 1440 px in day mode.
 **Status:** LIVE on main.
+
+## 2026-12-25 — Branch: decision engine ("Stress-test this decision")
+**Files changed:** `src/lib/decisions/engine.ts` (new), `src/app/api/decisions/[id]/stress-test/route.ts` (new), `scripts/engine/cases.mjs`, `scripts/engine/engine.test.mjs`, `scripts/engine/compare.mjs` (new), `public/comparison/ledger.js`, `public/comparison/ledger.css`, `public/comparison/client.js`, `src/lib/workspace/page.ts`, this log.
+**What was done:**
+- Every open decision has "Stress-test this decision". Steps: number the facts in code; frame the real question, problem type, rival causes and the facts that matter; three independent readings (outsider with public facts only, insider, opponent); one verdict with knock-on effects; checks in code (evidence must exist, no invented numbers, nothing the CEO already wrote counted as critical, confidence capped when causes tie or much is unknown).
+- Method is chosen by problem (11 playbooks), then stage. Industry only supplies limits.
+- Blind spots save to `decisions.blind_spots` and appear in the Pre-mortem. Too little context gives "Not enough to judge this yet" and no verdict.
+- `compare.mjs` runs a blind comparison: plain model, plain model with public facts only, VANTAGE, and pasted answers from other products. Reports context lift.
+- Protected files (`blind-spots.ts`, Advisor chat route, prompts, migrations) not touched.
+**Verification:** tsc clean (src); `next build` passes; 16 engine tests and the existing 42 app tests pass; real app screen with mock data at 1440 and 390 px: result, thin, error and Pre-mortem states, no page errors or overflow. **Not verified:** answer quality with the live model (no API key here).
+**Status:** On branch `feature/decision-engine`. Not on main. No migration needed.
