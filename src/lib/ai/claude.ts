@@ -10,6 +10,7 @@ export const CLAUDE_MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
 interface ClaudeOptions {
   maxTokens?: number;
   system?: string;
+  signal?: AbortSignal;
 }
 
 /**
@@ -32,7 +33,7 @@ export async function callClaude<T>(
         content: prompt,
       },
     ],
-  });
+  }, options.signal ? { signal: options.signal, maxRetries: 0 } : {});
 
   const content = response.content.find((b) => b.type === "text");
   if (!content || content.type !== "text") {

@@ -1823,3 +1823,5 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **Status:** Review only. Production unchanged.
 
 **Review check:** Kept the reliability branch's budget tests. Its separate ingestion-gate test requires gateFailureKind, which is absent from main. Track that dependency for integration. Added a signal route scope regression check and scripts/engine/resolve.mjs for test imports.
+
+**Verification update:** 69 tests and type checking passed at cd63082. Added scripts/engine/routes.test.mjs with fake database and model dependencies, removed the unsupported default SaaS assumption, and passed a shared cancellation signal through src/lib/ai/claude.ts for stress tests. No live account writes.

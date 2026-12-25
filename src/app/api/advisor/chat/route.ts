@@ -103,8 +103,8 @@ export async function POST(request: NextRequest) {
 
     const industry = profile?.industry ?? null;
     // What the company IS, in one clause, for the opening line.
-    const descriptor = productDescription ?? industry ?? "a B2B SaaS";
-    const sector = ctx?.sector ?? industry ?? "B2B SaaS";
+    const descriptor = productDescription ?? industry ?? "a business with an unspecified product";
+    const sector = ctx?.sector ?? industry ?? "unknown sector";
     const geography = ctx?.geography_detail ?? profile?.geography ?? "unknown geography";
     const revenueModel = ctx?.revenue_model ?? "unknown";
 

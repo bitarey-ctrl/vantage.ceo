@@ -78,7 +78,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     };
 
     const started = Date.now();
-    const result = await stressTest(input, (prompt, maxTokens) => callClaude<unknown>(prompt, { maxTokens }));
+    // One shared deadline across retries and parallel views, with time left for saving.
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(135_000)]);
+    const result = await stressTest(input, (prompt, maxTokens) => {
+      signal.throwIfAborted();
+      return callClaude<unknown>(prompt, { maxTokens, signal });
+    });
+    signal.throwIfAborted();
 
     // An inconclusive re-check invalidates previous findings too.
     {
