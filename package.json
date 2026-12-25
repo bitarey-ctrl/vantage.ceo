@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "test:diagnosis": "node --experimental-strip-types --test scripts/engine/*.test.mjs scripts/comparison/*.test.cjs scripts/comparison/*.test.mjs && npx tsc --noEmit",
+    "test:diagnosis": "node --experimental-strip-types --import ./scripts/engine/resolve.mjs --test scripts/engine/*.test.mjs scripts/comparison/*.test.cjs scripts/comparison/*.test.mjs && npx tsc --noEmit",
     "build": "npm run test:diagnosis && next build",
     "start": "next start",
     "lint": "eslint"
