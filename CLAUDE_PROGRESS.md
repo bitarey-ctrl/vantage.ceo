@@ -1821,3 +1821,5 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Shared problem guidance, CEO limits and topical history. Isolated outsider from internal framing, constrained unsupported evidence, removed unscoped signal fallback, made rechecks invalidate stale findings. Imported the existing signal policy proposal and test budget guard from 256d6e2. Fixed leaking comparison fixtures. No migration applied.
 **Verification:** Original 16 scripted tests passed. Six regression cases failed on the original branch. One real model churn comparison completed before the corrections. Build now runs offline checks. Follow up on branch CI before release.
 **Status:** Review only. Production unchanged.
+
+**Review check:** Kept the reliability branch's budget tests. Its separate ingestion-gate test requires gateFailureKind, which is absent from main. Track that dependency for integration. Added a signal route scope regression check and scripts/engine/resolve.mjs for test imports.

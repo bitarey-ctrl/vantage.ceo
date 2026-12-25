@@ -45,19 +45,10 @@ test('dollar ceiling: worst case is reserved before sending; unrecorded calls co
   delete process.env.PROVIDER_BUDGET_FILE;
 });
 
-test('gate failure message names the category and never includes provider text', async () => {
-  const { gateFailureKind, gateFailureMessage } = await import('../../src/lib/signals/gate.ts');
-  const { ProviderBudgetError } = await import('../../src/lib/ai/provider-budget.ts');
-  const auth = Object.assign(new Error('invalid x-api-key sk-ant-SECRET'), { name: 'AuthenticationError', status: 401 });
-  const busy = Object.assign(new Error('Overloaded'), { status: 529 });
-  assert.equal(gateFailureKind(new ProviderBudgetError('x')), 'budget');
-  assert.equal(gateFailureKind(auth), 'auth');
-  assert.equal(gateFailureKind(busy), 'provider');
-  assert.equal(gateFailureKind(Object.assign(new Error('fetch failed'), { name: 'APIConnectionError' })), 'connection');
-  assert.equal(gateFailureKind(new Error('Failed to parse Claude response as JSON: …')), 'parse');
-  const m = gateFailureMessage(['budget', 'budget'], 2, 40);
-  assert.match(m, /all 2 check\(s\) of 40 candidates failed because the model-call budget for this environment was reached/);
-  assert.match(m, /not a quiet day/);
-  assert.doesNotMatch(gateFailureMessage(['auth'], 1, 5), /sk-ant|x-api-key|ANTHROPIC_API_KEY/);
-  assert.match(gateFailureMessage(['auth', 'connection'], 2, 5), /credentials.*; and the connection to the AI service failed/);
+// The reliability branch's signal ingestion gate is separate from the decision benchmark.
+test('raw signals are account scoped and have no admin fallback', () => {
+  const src = readFileSync(new URL('../../src/app/api/signals/raw/route.ts', import.meta.url),'utf8');
+  assert.doesNotMatch(src, /createAdminClient|\.from\(["']signals["']\)/);
+  assert.match(src, /\.eq\("profile_id", user.id\)/);
+  assert.match(src, /if \(triageError\)[^]*?status: 503/);
 });
