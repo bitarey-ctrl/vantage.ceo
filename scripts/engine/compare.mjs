@@ -5,7 +5,7 @@
 // Fill in the `score` column (1 to 10) of sheet.csv, leave key.json closed until everyone is done, then run `score`.
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFacts, stressTest } from '../../src/lib/decisions/engine.ts';
+import { buildFacts, stressTest, optionsText } from '../../src/lib/decisions/engine.ts';
 import all from './cases.mjs';
 
 const [mode, ...rest] = process.argv.slice(2);
@@ -19,26 +19,45 @@ function parseCsv(t) { const rows = [[]]; let c = '', inq = false; for (let i = 
 
 if (mode === 'run') {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const { callClaude, CLAUDE_MODEL } = await import('../../src/lib/ai/claude.ts');
-  const client = new Anthropic();
-  const plain = async (facts, title) => { const r = await client.messages.create({ model: CLAUDE_MODEL, max_tokens: 1500, messages: [{ role: 'user', content: `You are a senior business adviser. Give one clear recommendation, the reasons, the biggest risks I may be missing, and what to do first.\n\nDecision: ${title}\n\nWhat I know:\n${facts.map((f) => '- ' + f.text).join('\n')}` }] }); return r.content.find((b) => b.type === 'text')?.text ?? ''; };
+  const { CLAUDE_MODEL } = await import('../../src/lib/ai/claude.ts');
+  const { reserveProviderCall, recordProviderUsage } = await import('../../src/lib/ai/provider-budget.ts');
+  if (!process.env.PROVIDER_BUDGET_FILE) throw new Error('Set PROVIDER_BUDGET_FILE with a finite call limit before comparing.');
+  const budget = JSON.parse(fs.readFileSync(process.env.PROVIDER_BUDGET_FILE, 'utf8'));
+  if (!Number.isSafeInteger(budget.limit) || budget.limit < 1 || !Array.isArray(budget.calls)) throw new Error('Invalid call budget');
+  const client = new Anthropic({maxRetries:0, timeout:90000});
+  async function send(prompt, maxTokens, json = false) {
+    const slot = reserveProviderCall(json ? 'engine' : 'plain', CLAUDE_MODEL, {inputBytes:Buffer.byteLength(prompt), maxTokens});
+    const r = await client.messages.create({model:CLAUDE_MODEL, max_tokens:maxTokens, messages:[{role:'user',content:prompt}]});
+    recordProviderUsage(slot, r.usage, r.model);
+    const text = r.content.find(b => b.type === 'text')?.text?.trim();
+    if (!text) throw new Error('Empty response');
+    return json ? JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}')+1)) : text;
+  }
+  const plain = (c, outside) => {
+    const {decision} = c.input;
+    const facts = buildFacts(c.input).filter(f => !outside || f.publicInfo);
+    const choices = outside ? '' : optionsText(c.input);
+    return send(['You are a senior business adviser. Give one clear recommendation, reasons, risks, and the first step.',
+      decision.title, decision.goal, choices, ...facts.map(f=>f.text)].filter(Boolean).join('\n'), 1500);
+  };
   const show = (r) => r.verdict ? [r.verdict.call, 'Why: ' + r.verdict.why, r.verdict.notThis && 'Avoid: ' + r.verdict.notThis, ...r.blindSpots.map((b) => `Risk: ${b.title}. ${b.what}`), 'First: ' + r.verdict.firstStep, 'Would change this: ' + r.verdict.wouldChange].filter(Boolean).join('\n') : 'Not enough to judge yet. Missing: ' + r.missing.map((m) => m.what).join('; ');
   const systems = {
-    'plain-full': (c) => plain(buildFacts(c.input), c.input.decision.title),
-    'plain-outside': (c) => plain(buildFacts(c.input).filter((f) => f.publicInfo), c.input.decision.title),
-    vantage: async (c) => { const r = await stressTest(c.input, (p, m) => callClaude(p, { maxTokens: m })); notes.push({ case: c.id, problem: r.frame.problem, expected: c.expect.problem, status: r.status, ...r.checks }); return show(r); },
+    'plain-full': (c) => plain(c, false),
+    'plain-outside': (c) => plain(c, true),
+    vantage: async (c) => { const r = await stressTest(c.input, (p, m) => send(p, m, true)); notes.push({ case: c.id, problem: r.frame.problem, expected: c.expect.problem, status: r.status, ...r.checks }); return show(r); },
   };
   const notes = [], key = {}, rows = [['id', 'case', 'decision', 'look for', 'answer', 'score', 'comment'].map(q).join(',')];
   for (let i = 0; i < rest.length; i++) if (rest[i] === '--add') { const [n, f] = rest[i + 1].split('='); const a = JSON.parse(fs.readFileSync(f, 'utf8')); systems[n] = async (c) => a[c.id] ?? null; }
   let n = 0, failed = 0;
-  for (const c of all.filter((x) => !arg('case') || x.id === arg('case'))) for (let run = 0; run < Number(arg('runs', 1)); run++) {
-    const got = await Promise.all(Object.entries(systems).map(async ([name, f]) => { try { return [name, await f(c)]; } catch (e) { failed++; console.error(c.id, name, e.message); return [name, null]; } }));
+  for (const c of all.filter((x) => !arg('case') || arg('case').split(',').includes(x.id))) for (let run = 0; run < Number(arg('runs', 1)); run++) {
+    const got = await Promise.all(Object.entries(systems).map(async ([name, f]) => { try { return [name, await f(c)]; } catch (e) { failed++; console.error(c.id, name, e.name, e.status ?? ""); return [name, null]; } }));
     const mixed = got.filter(([, a]) => a).map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     for (const [name, answer] of mixed) { const id = 'A' + ++n; key[id] = { system: name, case: c.id }; rows.push([id, c.id, c.input.decision.title, c.expect.mustSee, answer, '', ''].map(q).join(',')); }
     console.log(c.id, 'done');
   }
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'sheet.csv'), rows.join('\n')); fs.writeFileSync(path.join(out, 'key.json'), JSON.stringify(key, null, 1)); fs.writeFileSync(path.join(out, 'engine-notes.json'), JSON.stringify({ model: CLAUDE_MODEL, notes }, null, 1));
+  if (failed || !n) process.exitCode = 1;
   console.log(`${n} answers in ${out}. ${failed} failed.`);
 } else if (mode === 'score') {
   const key = JSON.parse(fs.readFileSync(path.join(out, 'key.json'), 'utf8')), [head, ...rows] = parseCsv(fs.readFileSync(path.join(out, 'sheet.csv'), 'utf8')), at = head.indexOf('score'), by = {}, per = {};

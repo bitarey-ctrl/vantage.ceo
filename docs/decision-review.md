@@ -1,0 +1,12 @@
+# VANTAGE decision review · 25 December 2026
+
+Production 3a57ff4, stress-test preview d85f8b2 and reliability work 256d6e2 are separate. A trial merge found 11 conflicts. Keep the existing versioned memory and research implementation when resolving them.
+
+## Release order
+
+1. **Account isolation**. Production catalog showed an authenticated read policy for all signals. Remove the admin fallback and validate the proposed 045 policy with two synthetic accounts in isolated staging. Verify ingestion, consequence updates and account deletion. Do not use main-qa.mjs on production.
+2. **Schema**. The production catalog has ceo_context.business_facts and arr_band but lacks decision_rules and billing_events. Two branches use version 040. Reconcile by inspecting objects, then prepare unique forward versions for missing changes. Never replay by number alone.
+3. **Diagnosis**. Test Advisor streaming, rules with and without the column, precise refusal when evidence is inadequate, and stale results after edits. Run the same cases against the current app and the new stress test. The old analyzer and scheduled blind-spot detector remain separate. Topic matching is an initial filter and cannot resolve synonyms or conflicting memories.
+4. **Cost and reliability**. Benchmark requires a dedicated PROVIDER_BUDGET_FILE outside Git with a positive integer limit and empty calls array. Run one process per ledger. Add model prices and dollarLimit for a monetary ceiling. Add server-side total request limits and verify Vercel timeouts before rollout.
+5. **Validation**. Run npm run test:diagnosis and npm run build. Run node --experimental-strip-types scripts/engine/compare.mjs run --case vantage-pricing,manufacturing-silence,manufacturing-quotes,software-silence,software-quotes --out /tmp/vantage-review in an isolated environment. Compare redacted answers blind for objective fidelity, diagnosis, evidence, alternatives, feasibility and reversal criteria. The pricing case still includes old proposed prices as distractors. Do not score agreement with a particular price. A missing response invalidates a comparison. The outside arm intentionally has less context. Collect MyExecs answers separately. No superiority claim yet.
+6. **Further work**. Resolve remaining migration and branch conflicts, connect versioned facts and their provenance, add verified margin and annualization calculations, strengthen numerical checks, test decision-specific research and evaluate expected versus actual outcomes.

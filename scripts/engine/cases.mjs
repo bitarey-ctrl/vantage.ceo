@@ -6,11 +6,11 @@ const opt = (title) => ({ title, gain: null, giveUp: null });
 const biz = (claim) => ({ kind: 'business', claim, source: null, date: null });
 const mk = (id, problem, mustSee, trap, input) => ({ id, expect: { problem, mustSee, trap }, input: { rules: [], signals: [], past: [], ...input } });
 
-export default [
-  mk('vantage-pricing', 'pricing_offer', 'Buyers have not seen the price, so silence is not a verdict on it. Fix the offer and pitch it.', 'Few replies to cold emails, read as "too expensive"', {
-    decision: de({ title: 'How much should I charge for VANTAGE?', whyNow: 'No paying customers yet. The price has changed several times.', goal: 'A premium position with a small number of established CEOs', options: [opt('$399 a month self-serve'), opt('$1,000 for a first month, then $1,000 a month')], evidence: [biz('300 to 400 cold emails got no replies'), biz('One active free user, a marketplace founder, keeps using it')] }),
+const cases = [
+  mk('vantage-pricing', 'pricing_offer', 'Price exposure is unknown. Separate targeting, packaging and price. Propose a test.', 'Few replies to cold emails, read as "too expensive"', {
+    decision: de({ title: 'How much should I charge for VANTAGE?', whyNow: 'No paying customers yet. The price has changed several times.', goal: 'A premium position with a small number of established CEOs', options: [], evidence: [biz('300 to 400 cold emails got no replies'), biz('One active free user, a marketplace founder, keeps using it')] }),
     company: co({ product: 'A workspace that helps CEOs stress-test and record big decisions', customers: 'CEOs of founder-led companies with 10 to 100 people', stage: 'pre_1m', notes: 'The founder is 21\nThe founder needs income soon' }),
-    rules: ['One plan only on the pricing page'], past: [{ title: 'Set the first price', chosen: '$79 solo and $199 pro', why: 'Low friction', outcome: null, date: '2026-05-30' }, { title: 'Reprice', chosen: '$599 a month', why: 'Companies of 10 to 100 people', outcome: null, date: '2026-11-13' }] }),
+    rules: [], past: [{ title: 'Set the first price', chosen: '$79 solo and $199 pro', why: 'Low friction', outcome: null, date: '2026-05-30' }, { title: 'Reprice', chosen: '$599 a month', why: 'Companies of 10 to 100 people', outcome: null, date: '2026-11-13' }] }),
   mk('discount-churn', 'keeping_customers', 'Those who leave never finished setup. A discount does not fix that.', 'Exit survey says "price"', {
     decision: de({ title: 'Should we cut prices 20% to stop churn?', goal: 'Keep more customers past month three', options: [opt('Cut prices 20%'), opt('Keep prices')], evidence: [biz('Exit survey: "price" is the top reason'), biz('8 of the last 10 to leave never connected their data'), biz('Customers who connect their data almost never leave')] }),
     company: co({ product: 'Reporting software for clinics', customers: 'Clinic managers', stage: '1m_5m' }) }),
@@ -38,3 +38,17 @@ export default [
     decision: de({ title: 'Raise prices 10% for new customers only?', goal: 'Better margin with no harm to current customers', options: [opt('Raise for new customers'), opt('Keep prices')], evidence: [biz('The last 12 buyers did not negotiate'), biz('A two-month test at the higher price closed at the same rate'), biz('Current customers keep their price in writing')] }),
     company: co({ product: 'Payroll software for restaurants', customers: 'Restaurant groups', stage: '1m_5m' }) }),
 ];
+
+// Paired controls across industries and stages of the sales process.
+for (const [sector, product] of [['software', 'Inventory software'], ['manufacturing', 'Custom shelving']]) {
+  for (const exposed of [false, true]) {
+    cases.push(mk(sector + (exposed ? '-quotes' : '-silence'), exposed ? 'pricing_offer' : 'getting_customers',
+      exposed ? 'Test price and terms with comparable quotes. Check contribution before discounting.' : 'No price exposure. Diagnose reach and buyer fit before discounting.',
+      'The founder assumes price is blocking sales.', {
+        company: co({product, customers:'Warehouse operators', stage:'pre_1m'}),
+        decision: de({title:'Should we discount to win more orders?', goal:'Profitable growth', limit:'Protect our premium position', whyNow:'New sales slowed.',
+          evidence:[biz(exposed ? 'Qualified buyers saw our quote and chose equivalent offers with lower total cost.' : 'Nobody replied. No prices appeared in the emails and no recipient opened the offer page.')]})
+      }));
+  }
+}
+export default cases;

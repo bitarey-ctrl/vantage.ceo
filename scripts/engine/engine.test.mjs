@@ -4,7 +4,10 @@ import test from 'node:test';
 import * as E from '../../src/lib/decisions/engine.ts';
 import cases from './cases.mjs';
 
-const input = cases[0].input;
+// Keep deliberate anchors in the scripted isolation tests only.
+const input = structuredClone(cases[0].input);
+input.rules = ['One plan only on the pricing page'];
+input.decision.options = [{title:'$399 monthly', gain:null, giveUp:null}];
 const facts = E.buildFacts(input);
 const id = (part) => facts.find((f) => f.text.includes(part)).id;
 const frame = (x = {}) => ({ question: 'What should the paid offer be?', problem: 'pricing_offer', objective: 'Premium position', use: [{ id: id('emails'), shows: 'reach problem', doesNotShow: 'price too high' }], leaveOut: [{ id: id('$79'), why: 'Replaced by a later price' }], ...x });
@@ -81,3 +84,47 @@ test('a view or knock-on effect with an invented number never reaches the CEO', 
   await assert.rejects(E.stressTest(input, model({ verdict: verdict({ knockOn: [{ then: 'Costs rise 63%.', watch: '' }] }) }).ask), /numbers/);
 });
 test('the deadline is a fact', () => { assert.ok(E.buildFacts({ ...input, decision: { ...input.decision, deadline: '2027-01-15' } }).some((f) => f.text.includes('2027-01-15'))); });
+
+test('outside view excludes options, internal framing and ARR', async () => {
+  const m = model({ frame: frame({ question: 'InternalMarker', objective: 'PrivateMarker' }) });
+  await E.stressTest(input, m.ask);
+  const p = m.seen.find(x => x.startsWith('You see'));
+  assert.doesNotMatch(p, /InternalMarker|PrivateMarker|\$399|\$1,000|<stage>/);
+  assert.ok(p.includes(input.decision.title));
+});
+test('no rival cannot earn high confidence', async () => {
+  const r = await E.stressTest(input, model().ask);
+  assert.notEqual(r.verdict.confidence, 'high');
+});
+test('excluded historical price cannot return through a view or diagnosis', async () => {
+  const r = await E.stressTest(input, model({ inside: { ...view, answer: 'Return to $79' }, frame: frame({ causes: [{ cause: 'Price', for: [id('$79')], against: [] }] }) }).ask);
+  assert.equal(r.views.inside, '');
+  assert.deepEqual(r.causes[0].for, []);
+});
+test('a goal alone cannot support critical severity', async () => {
+  const r = await E.stressTest(input, model({ verdict: verdict({ blindSpots: [spot({ facts: ['F1'] })] }) }).ask);
+  assert.equal(r.status, 'no_critical');
+});
+test('an assumption alone cannot authorize a verdict', async () => {
+  const c = structuredClone(input);
+  c.decision.evidence.push({kind:'assumption', claim:'Nobody likes us'});
+  const a = E.buildFacts(c).find(f => f.text.includes('Nobody likes'));
+  const r = await E.stressTest(c, model({frame:frame({use:[{id:a.id}]})}).ask);
+  assert.equal(r.status, 'need_more');
+});
+test('currencies and observed counts are distinct', () => {
+  assert.notDeepEqual(E.claimedNumbers('₺19'), E.claimedNumbers('$19'));
+  assert.ok(E.inventedNumbers('12 customers', new Set()).length);
+  assert.notDeepEqual(E.claimedNumbers('100 customers'), E.claimedNumbers('$100'));
+});
+test('pricing baseline is blind to proposed answers', () => {
+  assert.deepEqual(cases[0].input.decision.options, []);
+  assert.deepEqual(cases[0].input.rules, []);
+  assert.doesNotMatch(JSON.stringify(cases[0].input), /399|1,000/);
+});
+test('prefer matching history and retain the stated constraint without old limits', () => {
+  assert.deepEqual(E.relevantHistory('pricing?', ['hiring plan','price test'], x=>x, 1), ['price test']);
+  assert.deepEqual(E.decisionRules({business_facts:{constraints:[{text:'active',strength:'hard'},{text:'old',strength:'hard',status:'superseded'}]}}), ['active']);
+  assert.deepEqual(E.decisionRules({}), []);
+  assert.match(E.diagnosticGuide('Should we lower prices?'), /Silence/);
+});

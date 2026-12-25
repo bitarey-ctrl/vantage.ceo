@@ -1,3 +1,4 @@
+import { diagnosticGuide } from "@/lib/decisions/engine";
 import { callClaude } from "@/lib/ai/claude";
 import type {
   BlindSpot,
@@ -22,6 +23,7 @@ export interface BlindSpotInput {
   knownContext: string | null;
   openQuestions: string | null;
   business: BusinessContext;
+  rules?: string[];
 }
 
 export type BlindSpotResult =
@@ -70,6 +72,8 @@ Only if the input is genuinely analyzable, return: {"analyzable": true, "blind_s
 
 Categories must come from: financial, regulatory, competitive, operational, reputational, market_timing, team_capacity, customer_perception. Severity: low | medium | high. Each blind_spot.description should reference SPECIFIC details from the user's input — if you can't reference specifics, the input wasn't analyzable, so return analyzable: false.
 
+${diagnosticGuide(title)}
+Recorded limits: ${JSON.stringify(input.rules ?? [])}
 ## BUSINESS CONTEXT
 ${ctx || "No additional business context provided."}
 
@@ -85,7 +89,7 @@ What they're unsure about: ${openQuestions?.trim() || "(none provided)"}
 1. Each blind spot must be specific to THIS decision and THIS business — not generic advice.
 2. NO INVENTED NUMBERS. You do not have this company's financials, pipeline, or customer data. Use qualitative language; never fabricate dollar amounts, percentages, or dates.
 3. Be proportionate. Reserve "high" for blind spots that could materially harm the business.
-4. Return between 2 and 6 blind spots. If the decision is genuinely low-risk, return fewer.
+4. Return zero to six distinct blind spots. Return an empty array if no risk is supported.
 
 Return JSON ONLY — no markdown, no prose, no code fences.`;
 }
@@ -119,6 +123,9 @@ export async function analyzeBlindSpots(
       ? (obj.blind_spots as unknown[])
       : [];
 
+  if (obj.analyzable === true && Array.isArray(obj.blind_spots) && !items.length) {
+    return { analyzable: true, blindSpots: [] };
+  }
   const normalized: BlindSpot[] = [];
   for (const item of items) {
     if (!item || typeof item !== "object") continue;
@@ -128,7 +135,8 @@ export async function analyzeBlindSpots(
     const description = String(r.description ?? "").trim();
     if (!VALID_CATEGORIES.includes(category)) continue;
     if (!VALID_SEVERITIES.includes(severity)) continue;
-    if (!description) continue;
+    if (!description || normalized.some(x => x.description.toLowerCase() === description.toLowerCase())) continue;
+    if (normalized.length === 6) break;
     normalized.push({ category, description, severity });
   }
 

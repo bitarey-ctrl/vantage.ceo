@@ -1,3 +1,4 @@
+import { diagnosticGuide, decisionRules, relevantHistory } from "@/lib/decisions/engine";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
           .single(),
         adminSupabase
           .from("ceo_context")
-          .select("sector, geography_detail, revenue_model, strategic_priorities, competitors, product_description, target_customer, top_priority, top_priority_other, additional_context")
+          .select("*")
           .eq("profile_id", user.id)
           .maybeSingle(),
         adminSupabase
@@ -53,27 +54,32 @@ export async function POST(request: NextRequest) {
           .select("title, category, rationale, confidence_score, urgency_level, emotional_context, status, actual_outcome")
           .eq("profile_id", user.id)
           .order("created_at", { ascending: false })
-          .limit(5),
+          .limit(20),
         adminSupabase
           .from("strategies")
           .select("title, status, description")
           .eq("profile_id", user.id)
           .in("status", ["accepted", "rejected"])
           .order("updated_at", { ascending: false })
-          .limit(5),
+          .limit(20),
         adminSupabase
           .from("consequences")
           .select("primary_impact, action_recommendation, status")
           .eq("profile_id", user.id)
           .order("created_at", { ascending: false })
-          .limit(3),
+          .limit(12),
       ]);
 
     const profile = profileRes.data;
     const ctx = contextRes.data;
-    const decisions = decisionsRes.data ?? [];
-    const strategies = strategiesRes.data ?? [];
-    const consequences = consequencesRes.data ?? [];
+    if (contextRes.error || profileRes.error) {
+      return NextResponse.json({ error: "Company context unavailable. Please retry." }, { status: 503 });
+    }
+    const q = [...messages].reverse().find(m => m.role === "user")?.content ?? "";
+    const decisions = relevantHistory(q, decisionsRes.data ?? [], d => [d.title,d.category,d.rationale,d.actual_outcome].join(" "), 5);
+    const strategies = relevantHistory(q, strategiesRes.data ?? [], s => [s.title,s.description].join(" "), 5);
+    const consequences = relevantHistory(q, consequencesRes.data ?? [], c => [c.primary_impact,c.action_recommendation].join(" "), 3);
+    const rules = decisionRules(ctx);
 
     const companyName = profile?.company_name ?? "your company";
     const stage = profile?.company_stage ?? "unknown stage";
@@ -126,23 +132,26 @@ export async function POST(request: NextRequest) {
       ? decisions.map((d) =>
           `- [${d.category}] "${d.title}" | Confidence: ${d.confidence_score}/5 | Urgency: ${d.urgency_level}${d.emotional_context ? ` | Emotion: ${d.emotional_context}` : ""}${d.actual_outcome ? ` | Outcome: ${d.actual_outcome}` : ""} | Status: ${d.status}`
         ).join("\n")
-      : "No decisions logged yet.";
+      : "No matching decisions in the recent sample.";
 
     const strategiesText = strategies.length
       ? strategies.map((s) =>
           `- [${s.status.toUpperCase()}] "${s.title}"`
         ).join("\n")
-      : "No strategies reviewed yet.";
+      : "No matching strategies in the recent sample.";
 
     const consequencesText = consequences.length
       ? consequences.map((c) =>
           `- "${c.primary_impact}" → Action: ${c.action_recommendation} (${c.status})`
         ).join("\n")
-      : "No signals analysed yet.";
+      : "No matching signals in the recent sample.";
 
     const systemPrompt = `You are VANTAGE Advisor — the Honest Advisor for ${companyName}, at ${stage} stage.
 
-You have full access to the CEO's strategic context:
+Selected company context. Missing history does not imply that nothing happened.
+Revenue band: ${ctx?.arr_band ?? "unknown"}
+Recorded limits: ${JSON.stringify(rules)}
+${diagnosticGuide(q)}
 
 What they build: ${descriptor}
 Who they sell to: ${targetCustomer ?? "not specified"}
@@ -155,7 +164,7 @@ Competitors: ${competitors}
 Additional context they've given you:
 ${additionalContext}
 
-Use "what they build", "who they sell to" and their #1 priority in every answer. A suggestion that would read the same for any B2B SaaS company is not worth sending. When their stated #1 priority and what they are actually asking about pull in different directions, say so plainly.
+Use company details only when they change the decision. A suggestion that would read the same for any B2B SaaS company is not worth sending. When their stated #1 priority and what they are actually asking about pull in different directions, say so plainly.
 
 Recent signals analysed:
 ${consequencesText}

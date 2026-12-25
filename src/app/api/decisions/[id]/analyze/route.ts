@@ -1,3 +1,4 @@
+import { decisionRules } from "@/lib/decisions/engine";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logEvent, EVENTS } from "@/lib/analytics/log-event";
@@ -24,7 +25,7 @@ export async function POST(
 
     const { data: decision, error: fetchError } = await supabase
       .from("decisions")
-      .select("id, title, description, rationale, confidence, known_context, open_questions")
+      .select("id, status, updated_at, title, description, rationale, confidence, known_context, open_questions")
       .eq("id", id)
       .eq("profile_id", user.id)
       .single();
@@ -39,7 +40,11 @@ export async function POST(
       .eq("id", user.id)
       .single();
 
+    if (decision.status !== "open") return NextResponse.json({ error: "Decision is no longer open." }, { status: 409 });
+    const ctx = await supabase.from("ceo_context").select("*").eq("profile_id", user.id).maybeSingle();
+    if (ctx.error) return NextResponse.json({ error: "Company context unavailable." }, { status: 503 });
     const result = await analyzeBlindSpots({
+      rules: decisionRules(ctx.data),
       title: decision.title,
       description: decision.description,
       rationale: decision.rationale,
@@ -64,7 +69,7 @@ export async function POST(
       .from("decisions")
       .update({ blind_spots: blindSpots, updated_at: new Date().toISOString() })
       .eq("id", id)
-      .eq("profile_id", user.id);
+      .eq("profile_id", user.id).eq("status", "open").eq("updated_at", decision.updated_at).select("id").single();
 
     if (updateError) {
       console.error("[POST /api/decisions/[id]/analyze]", updateError);
@@ -85,6 +90,6 @@ export async function POST(
   } catch (error) {
     const message = error instanceof Error ? error.message : "Analysis failed";
     console.error("[POST /api/decisions/[id]/analyze]", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Analysis unavailable." }, { status: 500 });
   }
 }

@@ -1815,3 +1815,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 - Protected files (`blind-spots.ts`, Advisor chat route, prompts, migrations) not touched.
 **Verification:** tsc clean (src); `next build` passes; 16 engine tests and the existing 42 app tests pass; real app screen with mock data at 1440 and 390 px: result, thin, error and Pre-mortem states, no page errors or overflow. **Not verified:** answer quality with the live model (no API key here).
 **Status:** On branch `feature/decision-engine`. Not on main. No migration needed.
+
+## 2026-12-25 — Decision evidence review
+**Files changed:** src/lib/decisions/{engine,blind-spots}.ts, src/lib/ai/provider-budget.ts, src/app/api/{signals/raw,advisor/chat,decisions/[id]/{analyze,stress-test}}/route.ts, scripts/engine, package.json, supabase/migrations/045_signal_read_scope.sql, docs/decision-review.md.
+**What was done:** Shared problem guidance, CEO limits and topical history. Isolated outsider from internal framing, constrained unsupported evidence, removed unscoped signal fallback, made rechecks invalidate stale findings. Imported the existing signal policy proposal and test budget guard from 256d6e2. Fixed leaking comparison fixtures. No migration applied.
+**Verification:** Original 16 scripted tests passed. Six regression cases failed on the original branch. One real model churn comparison completed before the corrections. Build now runs offline checks. Follow up on branch CI before release.
+**Status:** Review only. Production unchanged.
