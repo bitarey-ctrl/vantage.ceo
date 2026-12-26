@@ -45,3 +45,24 @@ test('model settings are scoped, partial and refused completions never count as 
  for(const stop_reason of ['max_tokens','refusal',null]) assert.throws(()=>completeText({stop_reason,content:[{type:'text',text:'{}'}]}));
  assert.equal(completeText({stop_reason:'end_turn',content:[{type:'text',text:'a'},{type:'text',text:'b'}]}),'ab');
 });
+
+import {ruleStore} from '../../src/lib/workspace/rules.ts';
+import {decisionRules} from '../../src/lib/decisions/engine.ts';
+test('rule edits preserve unrelated facts, native storage and independent limits',()=>{
+ const facts={constraints:[{strength:'hard',text:'Keep runway'}],buyers:['A']};
+ const rules=[{text:'Protect margin'}];
+ const patch=ruleStore({business_facts:facts}).patch(rules);
+ assert.deepEqual(patch.business_facts,{...facts,workspace_rules:rules});
+ assert.deepEqual(ruleStore({...patch,decision_rules:[]}).rules,rules);
+ assert.deepEqual(decisionRules(patch),['Protect margin','Keep runway']);
+ assert.deepEqual(ruleStore(patch).patch([]).business_facts.constraints,facts.constraints);
+ assert.deepEqual(ruleStore({decision_rules:[]}).patch(rules),{decision_rules:rules});
+ assert.equal(ruleStore({business_facts:'invalid'}),null);
+});
+
+import {metricErrors} from '../../src/lib/decisions/scenario-check.mjs';
+test('revenue is not contribution and their volume targets cannot be swapped',()=>{
+ const s=both({unitCost:'300'});
+ for(const claim of ['Monthly contribution stays at 100,000','Contribution is 100000','We need 125 customers to match contribution','Annual revenue is 70,000','Monthly contribution falls from 62,500 to 70,000']) assert.ok(metricErrors(claim,s).length,claim);
+ for(const claim of ['Monthly revenue stays at 100,000','We need 140 customers to match contribution','Contribution falls from 70,000 to 62,500','Revenue is 100,000, but contribution is 62,500']) assert.deepEqual(metricErrors(claim,s),[],claim);
+});

@@ -1831,3 +1831,8 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **What was done:** Ported selected local reliability modules without merging. Added context and stale-input checks, corrected calculator precision, added monthly contribution and annualized scenarios, used model-specific settings, filtered failed benchmark groups and added diagnosis-only replay.
 **Verification:** npm run build passed locally including 97 offline tests and npx tsc --noEmit. Real model replay matched four expected categories after two initial misses. See docs/decision-review.md for limits and staging prerequisites.
 **Status:** Local review branch only. No deployment, database changes or credentials created.
+
+## 2026-12-26 — Review branch rules and economics
+- Updated workspace API, workspace/rules, company-context constraints and strength, decision engine and scenario checks, stress-test route and engine/pricing tests.
+- Preserve existing facts on rule edits and support contexts without a separate rules column. Keep intake limits and the stated objective. Check explicit revenue, contribution and volume claims against the computed scenario.
+- 102 offline tests passed. Browser account checks, interpretation of arbitrary financial prose and release readiness remain open.

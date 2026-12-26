@@ -32,3 +32,7 @@ This worktree tracks codex/evidence-diagnosis-review at c43f636. Keep changes lo
 ### Test results
 
 97 offline checks passed, including 14 scripted prompt-boundary cases. TypeScript and the local Next.js build passed. Both real-model no-exposure comparisons eventually returned three answers. VANTAGE advised checking exposure before discounting, but both initially classified the bottleneck as pricing. After revising the classification instructions, a separate four-case diagnosis-only replay returned getting_customers for both no-exposure cases and pricing_offer for both evaluated-quote cases. These cases informed the change and are regression checks, not independent validation. No post-change full verdict comparison or blind scores are available. Other real-model attempts included incomplete groups. Test budget reservations reached 8/8 for the probe and 28/32 for the paired run. No new allowance was added for failed requests.
+
+### December 26 review update
+
+The isolated project is active and the review preview uses its browser URL. Three isolated database subjects passed scoped profile, signal, decision and session read checks and reversible context updates. Password sign-in and hosted workspace mutation require separate verification. Production policy parity, billing and version history remain release gates. No migrations applied. The fallback rule store uses a distinct business_facts key and a conditional update. Reconcile that key before moving data to the native column.

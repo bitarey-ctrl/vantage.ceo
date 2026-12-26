@@ -14,7 +14,7 @@ import { traceNumbers } from '../advisor/numbers';
 export type LimitKind = 'engineering' | 'capacity' | 'cash' | 'hiring' | 'responsibility' | 'other';
 export interface Limit { text: string; kind: LimitKind; strength: 'hard' | 'preference'; until: string | null }
 
-const PREFERENCE = /\b(prefer|would rather|ideally|we'?d like|rather not|if possible|hope to|want to avoid)\b/i;
+import { limitStrength } from './strength.mjs';
 const KINDS: [LimitKind, RegExp][] = [
   ['cash', /\b(cash|runway|overdraft|burn|money left|funding runs out|months? of (cash|money|runway))\b/i],
   ['hiring', /\b(no (new )?hires?|hiring freeze|(can'?t|cannot) hire|headcount)\b/i],
@@ -26,7 +26,7 @@ const UNTIL = /\buntil\s+(Q[1-4](?:\s*\d{4})?|(?:next|the end of)\s+\w+|[A-Z][a-
 
 export function classifyLimit(f: Pick<BusinessFact, 'text'> & { strength?: unknown }): Limit {
   const kind = KINDS.find(([, re]) => re.test(f.text))?.[0] ?? 'other';
-  const strength = f.strength === 'preference' || (f.strength !== 'hard' && PREFERENCE.test(f.text)) ? 'preference' : 'hard';
+  const strength = limitStrength(f.text, f.strength);
   return { text: f.text, kind, strength, until: f.text.match(UNTIL)?.[1] ?? null };
 }
 

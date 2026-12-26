@@ -1,3 +1,4 @@
+import { ruleStore } from '@/lib/workspace/rules';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -112,7 +113,7 @@ export async function GET() {
     const signalPreferences: Record<string, unknown> = {};
     for (const row of preferences.data ?? []) signalPreferences[row.signal_id] = row;
     return json({
-      analysis, userId: user.id, profile, context: context.data, decisions: (decisions.data ?? []) as Decision[], strategies: (strategies.data ?? []) as Strategy[],
+      analysis, userId: user.id, profile, context: context.data ? { ...context.data, decision_rules: ruleStore({ ...context.data })?.rules } : null, decisions: (decisions.data ?? []) as Decision[], strategies: (strategies.data ?? []) as Strategy[],
       sessions: sessions.data ?? [], signals: [...signals.values()], access, errors,
       durable: { ready: !durableMissing && !durableFailed, message: durableMissing ? SCHEMA_MESSAGE : durableFailed ? errors.durable : null },
       workspaces: workspaceMap, sessionLinks, signalPreferences,
@@ -307,12 +308,18 @@ export async function POST(request: Request) {
     if (cmd.operation === 'import-notes') return json(await importNotes(supabase, user.id, cmd.notes));
 
     if (cmd.operation === 'rules') {
-      // Needs migration 040 (ceo_context.decision_rules). Until it is applied, say so plainly.
-      const { error } = await supabase.from('ceo_context').upsert({ profile_id: user.id, decision_rules: cmd.rules, updated_at: new Date().toISOString() }, { onConflict: 'profile_id' });
-      if (error) {
-        const missing = error.code === '42703' || error.code === 'PGRST204' || /decision_rules/.test(error.message ?? '');
-        return json({ error: missing ? 'Rules need a one-time account update before they can be saved. Nothing changed.' : 'Could not save your rules. Nothing changed.' }, missing ? 503 : 500);
-      }
+      const { data: row, error: readError } = await supabase.from('ceo_context').select('*').eq('profile_id', user.id).maybeSingle();
+      if (readError || !row) return json({ error: 'Save your company details before editing rules.' }, 409);
+      const store = ruleStore(row);
+      if (!store) return json({ error: 'Could not read saved rules. Nothing changed.' }, 503);
+      const patch = store.patch(cmd.rules);
+      let update = supabase.from('ceo_context').update({ ...patch, updated_at: new Date().toISOString() }).eq('profile_id', user.id);
+      // Compare the actual JSON too. Some older clients do not advance updated_at.
+      const field = 'business_facts' in patch ? 'business_facts' : 'decision_rules';
+      update = row[field] == null ? update.is(field, null) : update.eq(field, JSON.stringify(row[field]));
+      const { data, error } = await update.select('profile_id').maybeSingle();
+      if (error) return json({ error: 'Could not save your rules.' }, 500);
+      if (!data) return json({ error: 'Company details changed. Reload before saving rules.' }, 409);
       return json({ ok: true });
     }
 

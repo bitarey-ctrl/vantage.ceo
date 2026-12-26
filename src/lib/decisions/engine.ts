@@ -1,3 +1,5 @@
+import { metricErrors } from './scenario-check.mjs';
+import { limitStrength } from '../company-context/strength.mjs';
 /**
  * The decision engine behind "Stress-test this decision".
  *
@@ -15,6 +17,7 @@ import { z } from 'zod';
 export type Ask = (prompt: string, maxTokens: number) => Promise<unknown>;
 
 export interface EngineInput {
+  scenario?: ReturnType<typeof import('../workspace/contract').scenarioResult>;
   decision: {
     title: string; whyNow: string | null; goal: string | null; limit: string | null; deadline: string | null;
     known: string | null; open: string | null; waiting: string | null;
@@ -199,7 +202,7 @@ ${VOICE}
 const brief = (input: EngineInput, frame: Frame) => {
   const p = PLAYBOOKS[frame.problem];
   return `<question>${clean(frame.question, 300)}</question>
-<objective>${clean(frame.objective, 300)}</objective>
+<objective>${clean(input.decision.goal, 300) || clean(frame.objective, 300)}</objective>
 <not_the_goal>${frame.notOptimisingFor.map((x) => clean(x, 160)).join('; ') || 'none'}</not_the_goal>
 <options>\n${optionsText(input)}\n</options>
 <stage>${stageNote(input.company.stage)}</stage>
@@ -278,6 +281,9 @@ ${VOICE}
 /** Money, percentages, scaled numbers and anything from 100 up. Small plain counts ("2 weeks") are not claims. */
 export function claimedNumbers(text: string): string[] {
   const found: string[] = [];
+  for (const [, count] of text.matchAll(/\bCustomers to match (?:revenue|contribution):\s*([\d,]+)/gi)) {
+    found.push(Number(count.replace(/,/g, '')) + ':customer');
+  }
   for (const m of text.matchAll(/([$€£₺]\s?)?(\d[\d,]*(?:\.\d+)?)(\s?(?:%|percent\b|k\b|m\b|bn\b|million\b|thousand\b|billion\b))?/gi)) {
     const unit = (m[3] ?? '').trim().toLowerCase();
     const scale = /^(k|thousand)$/.test(unit) ? 1e3 : /^(m|million)$/.test(unit) ? 1e6 : /^(bn|billion)$/.test(unit) ? 1e9 : 1;
@@ -355,7 +361,7 @@ export async function stressTest(input: EngineInput, ask: Ask): Promise<StressTe
   const used = facts.filter((f) => f.pinned || chosen.has(f.id));
   const why = new Map(frame.leaveOut.map((l) => [l.id, l.why]));
   const leftOut = facts.filter((f) => !used.includes(f)).map((f) => ({ text: f.text, why: why.get(f.id) || 'Did not bear on this decision.' }));
-  const head = { question: frame.question, objective: frame.objective, problem: frame.problem, label: PLAYBOOKS[frame.problem].label };
+  const head = { question: frame.question, objective: clean(input.decision.goal, 300) || frame.objective, problem: frame.problem, label: PLAYBOOKS[frame.problem].label };
   const byId = new Map(used.filter(f => f.observation).map((f) => [f.id, f]));
   const known = new Set(claimedNumbers([input.decision.title, optionsText(input), ...used.map((f) => f.text)].join(' \n ')));
   const honest = (...t: string[]) => !inventedNumbers(t.join(' \n '), known).length;
@@ -370,16 +376,17 @@ export async function stressTest(input: EngineInput, ask: Ask): Promise<StressTe
   }
 
   // The outsider gets public facts only: no history, no notes, no earlier prices or choices.
+  const publicProfile = facts.filter(f => f.publicInfo && f.source === 'company');
   const [outside, inside, opponent] = await Promise.all([
-    askFor(ask, viewSchema, outsidePrompt(input, frame, facts.filter((f) => f.publicInfo)), 1500),
+    askFor(ask, viewSchema, outsidePrompt(input, frame, publicProfile), 1500),
     askFor(ask, viewSchema, insidePrompt(input, frame, used), 1500),
     askFor(ask, opponentSchema, opponentPrompt(input, frame, used), 2200),
   ]);
 
-  const evidenceBase = facts.filter((f) => used.includes(f) || f.publicInfo);
+  const evidenceBase = used;
   const numbers = new Set(claimedNumbers([input.decision.title, optionsText(input), ...evidenceBase.map((f) => f.text)].join(' \n ')));
   const callText = (v: Verdict) => [v.call, v.why, v.notThis, v.cause, v.disagreement, ...v.knockOn.flatMap((k) => [k.then, k.watch]), v.wouldChange, v.firstStep].join(' \n ');
-  const outsideNumbers = new Set(claimedNumbers([input.decision.title, input.decision.goal, ...facts.filter(f => f.publicInfo).map(f => f.text)].join(' ')));
+  const outsideNumbers = new Set(claimedNumbers([input.decision.title, input.decision.goal, ...publicProfile.map(f => f.text)].join(' ')));
   // Keep unsupported numeric claims out of synthesis as well as the UI.
   const views = {
     outside: inventedNumbers(JSON.stringify(outside), outsideNumbers).length ? null : outside,
@@ -387,15 +394,17 @@ export async function stressTest(input: EngineInput, ask: Ask): Promise<StressTe
     opponent: honest(JSON.stringify(opponent)) ? opponent : null,
   };
   let verdict = await askFor(ask, verdictSchema, verdictPrompt(input, frame, evidenceBase, views), 2800);
-  let bad = inventedNumbers(callText(verdict), numbers);
+  const violations = (text: string) => [...inventedNumbers(text, numbers), ...metricErrors(text, input.scenario)];
+  let bad = violations(callText(verdict));
   if (bad.length) {
-    verdict = await askFor(ask, verdictSchema, verdictPrompt(input, frame, evidenceBase, views, [`These numbers are not in the data: ${[...new Set(bad)].join(', ')}. Remove them.`]), 2800);
-    bad = inventedNumbers(callText(verdict), numbers);
+    verdict = await askFor(ask, verdictSchema, verdictPrompt(input, frame, evidenceBase, views, [`These figures are unsupported or attached to the wrong metric: ${[...new Set(bad)].join(', ')}. Remove them.`]), 2800);
+    bad = violations(callText(verdict));
     if (bad.length) throw new Error('The recommendation kept using numbers that are not in the data.');
   }
 
   const written = [input.decision.known, input.decision.open, input.decision.waiting, input.decision.whyNow, ...input.decision.evidence.map((e) => e.claim), ...input.decision.options.map((o) => o.giveUp)].filter((x): x is string => Boolean(x));
-  const { kept, removed, downgraded } = checkFindings(verdict.blindSpots, evidenceBase, written, numbers);
+  const validFindings = verdict.blindSpots.filter(f => !metricErrors([f.title, f.what, f.check].join('\n'), input.scenario).length);
+  const { kept, removed, downgraded } = checkFindings(validFindings, evidenceBase, written, numbers);
   const { blindSpots: _all, ...call } = verdict;
   void _all;
   // Confidence cannot be higher than the evidence allows.
@@ -405,7 +414,7 @@ export async function stressTest(input: EngineInput, ask: Ask): Promise<StressTe
     frame: head, verdict: { ...call, knockOn: call.knockOn.slice(0, 3) }, blindSpots: kept,
     // A view that leaned on a number nobody gave us is not shown.
     views: { outside: views.outside?.answer ?? '', inside: views.inside?.answer ?? '', against: views.opponent?.caseAgainst ?? '' },
-    causes, missing, leftOut, checks: { factsKnown: facts.length, factsUsed: used.length, findingsRemoved: removed, findingsDowngraded: downgraded },
+    causes, missing, leftOut, checks: { factsKnown: facts.length, factsUsed: used.length, findingsRemoved: removed + verdict.blindSpots.length - validFindings.length, findingsDowngraded: downgraded },
   };
 }
 
@@ -440,11 +449,12 @@ export function relevantHistory<T>(question: string, rows: T[], describe: (row: 
 export function decisionRules(ctx: unknown) {
   const data = (ctx ?? {}) as Record<string, unknown>;
   const read = (v: unknown, hardOnly = false): string[] => Array.isArray(v) ? v.flatMap(item => {
+    if (hardOnly && typeof item === 'string' && item.trim() && limitStrength(item, undefined) === 'hard') return [clean(item,400)];
     if (!item || typeof item !== 'object') return [];
     const {text, strength, superseded_at, status} = item;
-    if (superseded_at || (status && status !== 'active') || (hardOnly && strength !== 'hard')) return [];
+    if (superseded_at || (status && status !== 'active') || (hardOnly && limitStrength(text, strength) !== 'hard')) return [];
     return typeof text === 'string' && text.trim() ? [clean(text, 400)] : [];
   }) : [];
   const facts = data.business_facts as Record<string,unknown> | undefined;
-  return [...new Set([...read(data.decision_rules), ...read(facts?.constraints,true)])];
+  return [...new Set([...read(data.decision_rules), ...read(facts?.workspace_rules), ...read(facts?.constraints,true)])];
 }

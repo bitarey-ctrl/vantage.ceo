@@ -69,6 +69,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       calculation.limitation,
     ].filter(Boolean).join('. ') : '';
     const input: EngineInput = {
+      scenario: calculation?.available ? calculation : undefined,
       decision: {
         title: decision.title, whyNow: decision.description, goal: support.goal, limit: support.limit, deadline: decision.deadline,
         known: decision.known_context, open: decision.open_questions, waiting: support.inaction,
@@ -82,7 +83,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         name: company.companyName, product: company.product, customers: company.buyers,
         focus: company.topPriority, revenueModel: company.revenueModel,
         geography: company.geography.join(', '), stage: str(c.arr_band), competitors: company.competitors,
-        notes: [company.notes, ...company.dependencies.map(f => 'Dependency: ' + f.text),
+        notes: [company.notes, ...company.constraints.filter(f => !decisionRules(c).includes(f.text)).map(f => 'Preference, can be traded off: ' + f.text),
+          ...company.dependencies.map(f => 'Dependency: ' + f.text),
           ...company.estimates.map(e => e.label + ': ' + e.value + ' ' + e.unit + ' (' + e.basis + ')'),
           ...company.publicFacts.map(f => 'Research (' + (f.basis ?? 'unverified') + '): ' + f.text)].filter(Boolean).join('\n'),
       },

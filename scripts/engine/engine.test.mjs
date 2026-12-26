@@ -150,3 +150,19 @@ for(const item of cases) test('isolated prompt boundary across fixtures / '+item
   assert.match(m.seen[0],/PrivateCanary/);
   for(const p of m.seen.slice(1)) assert.doesNotMatch(p,/PrivateCanary/);
 });
+
+test('intake constraints survive missing strength without hardening preferences',()=>{
+ const constraints=[{text:'About three months of cash left'},{text:'Ideally stay local'},{text:'Old rule',superseded_at:'2026-01-01'}];
+ assert.deepEqual(E.decisionRules({business_facts:{constraints}}),['About three months of cash left']);
+});
+test('CEO objective survives reframing and excluded public signals cannot support a verdict',async()=>{
+ const m=model({frame:frame({objective:'Maximize installs'})});
+ const r=await E.stressTest({...input,signals:[{title:'UnrelatedMarker',source:'Daily',date:null}]},m.ask);
+ assert.equal(r.frame.objective,input.decision.goal);
+ for(const p of m.seen.slice(1)) assert.doesNotMatch(p,/Maximize installs|UnrelatedMarker/);
+});
+test('calculated count retains its unit and rejects substitution',()=>{
+ const known=new Set(E.claimedNumbers('Customers to match contribution: 140'));
+ assert.deepEqual(E.inventedNumbers('140 customers',known),[]);
+ assert.deepEqual(E.inventedNumbers('140 employees',known),['140:employee']);
+});
