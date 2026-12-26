@@ -19,7 +19,7 @@ export interface EngineInput {
     title: string; whyNow: string | null; goal: string | null; limit: string | null; deadline: string | null;
     known: string | null; open: string | null; waiting: string | null;
     options: { title: string; gain: string | null; giveUp: string | null }[];
-    evidence: { kind: string; claim: string; source: string | null; date: string | null }[];
+    evidence: { kind: string; claim: string; decisive?: boolean; limit?: string; source: string | null; date: string | null }[];
   };
   company: { name: string | null; product: string | null; customers: string | null; focus: string | null; revenueModel: string | null; geography: string | null; stage: string | null; competitors: string[]; notes: string | null };
   rules: string[];
@@ -103,14 +103,15 @@ export function buildFacts(input: EngineInput): Fact[] {
   add('company', labelled('Where they operate', c.geography, 200), { publicInfo: true });
   add('company', labelled('How they make money', c.revenueModel, 200), { publicInfo: true });
   if (c.competitors.length) add('company', labelled('Competitors named', c.competitors.join(', '), 400), { publicInfo: true });
-  add('company', labelled('Current focus', c.focus, 200));
-  for (const e of d.evidence.slice(0, 25)) {
+  add('company', labelled('Current focus', c.focus, 200), { observation: false });
+  for (const e of [...d.evidence].sort((a,b) => Number(!!b.decisive) - Number(!!a.decisive)).slice(0, 25)) {
     const kind = e.kind === 'business' ? 'Company evidence' : e.kind === 'external' ? 'Outside evidence' : e.kind === 'assumption' ? 'Assumption, not a fact' : 'Open question';
-    add(e.kind === 'external' ? 'outside' : 'decision', labelled(kind, e.claim), { date: e.date, observation: e.kind === 'business' || e.kind === 'external' });
+    const detail = [labelled(kind, e.claim), labelled('Source', e.source, 140), labelled('Caveat', e.limit, 240)].filter(Boolean).join(' | ');
+    add(e.kind === 'external' ? 'outside' : 'decision', detail, { pinned: !!e.decisive, date: e.date, observation: e.kind === 'business' || e.kind === 'external' });
   }
   for (const s of input.signals.slice(0, 8)) add('outside', labelled('Outside change', `${s.title}. ${s.whatHappened ?? ''}${s.source ? ` (${s.source})` : ''}`), { date: s.date, publicInfo: true });
   for (const p of input.past.slice(0, 8)) add('past', labelled('Past decision', `${p.title}${p.chosen ? ` | chose: ${p.chosen}` : ''}${p.why ? ` | why: ${p.why}` : ''} | result: ${p.outcome || 'not reviewed yet'}`), { date: p.date });
-  for (const line of (c.notes ?? '').split('\n').slice(-20)) add('note', labelled('Note', line, 400));
+  for (const line of (c.notes ?? '').split('\n').slice(-20)) add('note', labelled('Note', line, 400), { observation: false });
   return out;
 }
 
@@ -181,7 +182,8 @@ export function framePrompt(input: EngineInput, facts: Fact[]): string {
 
 ${diagnosticGuide(input.decision.title)}
 1. question: the decision really being made. The words used may name a symptom. Keep the CEO's intent.
-2. problem: one of ${PROBLEMS.join(', ')}. Choose by the problem, not the industry.
+2. problem: one of ${PROBLEMS.join(', ')}. Classify the earliest demonstrated bottleneck, not the proposed intervention or industry.
+If evidence establishes that qualified buyers have not encountered the offer, diagnose getting_customers before pricing. If buyers evaluated terms and rejected the economics, consider pricing_offer. If existing customers leave before activation, investigate keeping_customers. Unknown exposure is different from proven lack of exposure. Keep rival causes open.
 3. objective: what they are trying to achieve, in their terms. Never replace it with an easier goal.
 4. notOptimisingFor: goals an adviser might wrongly swap in.
 5. use: only facts that could change the answer. For each, what it shows and what it does NOT show. Example: "few replies to cold emails" shows a reach or message problem; it does not show the price is too high.
@@ -363,6 +365,7 @@ export async function stressTest(input: EngineInput, ask: Ask): Promise<StressTe
   const causes = frame.causes.map((c) => ({ cause: c.cause, tell: c.tell, for: c.for.map((id) => byId.get(id)!.text), against: c.against.map((id) => byId.get(id)!.text) }));
   const missing = frame.missing.filter((m) => honest(m.what, m.changes, m.getIt)).slice(0, 4);
   if (!frame.enough || !used.some((f) => f.observation)) {
+    if (!missing.length) missing.push({ what: 'Which observation would distinguish the competing explanations?', changes: 'It determines whether the proposed action addresses the cause.', getIt: 'Add a dated example from a customer or operating record.' });
     return { status: 'need_more', frame: head, verdict: null, blindSpots: [], views: null, causes, missing, leftOut, checks: { factsKnown: facts.length, factsUsed: used.length, findingsRemoved: 0, findingsDowngraded: 0 } };
   }
 

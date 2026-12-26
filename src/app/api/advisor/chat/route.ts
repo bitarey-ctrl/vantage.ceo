@@ -1,3 +1,4 @@
+import { companyContextBlock, normaliseCompanyContext } from "@/lib/company-context/context";
 import { diagnosticGuide, decisionRules, relevantHistory } from "@/lib/decisions/engine";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
       await Promise.all([
         adminSupabase
           .from("profiles")
-          .select("company_name, industry, company_stage, geography")
+          .select("company_name, industry, company_stage, geography, business_model")
           .eq("id", user.id)
           .single(),
         adminSupabase
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
 
     const profile = profileRes.data;
     const ctx = contextRes.data;
-    if (contextRes.error || profileRes.error) {
+    if (contextRes.error || profileRes.error || decisionsRes.error || strategiesRes.error || consequencesRes.error) {
       return NextResponse.json({ error: "Company context unavailable. Please retry." }, { status: 503 });
     }
     const q = [...messages].reverse().find(m => m.role === "user")?.content ?? "";
@@ -81,52 +82,15 @@ export async function POST(request: NextRequest) {
     const consequences = relevantHistory(q, consequencesRes.data ?? [], c => [c.primary_impact,c.action_recommendation].join(" "), 3);
     const rules = decisionRules(ctx);
 
-    const companyName = profile?.company_name ?? "your company";
-    const stage = profile?.company_stage ?? "unknown stage";
-
-    /*
-     * Onboarding step 1 no longer asks for an Industry (migration 031). It
-     * asks what the product does, who it is sold to, and the single priority
-     * that matters right now. Those are far better advisor context than a
-     * dropdown value, so they lead here.
-     *
-     * `industry` is kept only as a fallback for accounts that onboarded
-     * before the change — without it their prompt would lose the descriptor
-     * entirely. New accounts have product_description instead.
-     */
-    const productDescription = ctx?.product_description ?? null;
-    const targetCustomer = ctx?.target_customer ?? null;
-    const topPriority =
-      ctx?.top_priority === "Other"
-        ? ctx?.top_priority_other || "Other"
-        : ctx?.top_priority ?? null;
-
-    const industry = profile?.industry ?? null;
-    // What the company IS, in one clause, for the opening line.
-    const descriptor = productDescription ?? industry ?? "a business with an unspecified product";
-    const sector = ctx?.sector ?? industry ?? "unknown sector";
-    const geography = ctx?.geography_detail ?? profile?.geography ?? "unknown geography";
-    const revenueModel = ctx?.revenue_model ?? "unknown";
-
-    const priorities = Array.isArray(ctx?.strategic_priorities)
-      ? (ctx.strategic_priorities as Array<{ title?: string }>)
-          .map((p) => p?.title ?? "").filter(Boolean).join(", ") || "none listed"
-      : "none listed";
-
-    const competitors = Array.isArray(ctx?.competitors)
-      ? (ctx.competitors as Array<{ name?: string }>)
-          .map((c) => c?.name ?? "").filter(Boolean).join(", ") || "none listed"
-      : "none listed";
-
-    /*
-     * Free-text notes (migration 032). Everything durable that fits no
-     * structured field lives here — the user's own words from Profile, plus
-     * the short dated lines the advisor appends. Read on every conversation.
-     */
-    const additionalContext =
-      typeof ctx?.additional_context === "string" && ctx.additional_context.trim()
-        ? ctx.additional_context.trim()
-        : "Nothing noted yet.";
+    const company = normaliseCompanyContext(user.id, profile, ctx);
+    const companyName = company.companyName ?? "your company";
+    const stage = company.stage ?? "unknown";
+    const selected = {
+      ...company,
+      dependencies: relevantHistory(q, company.dependencies, f => f.text, 5),
+      estimates: relevantHistory(q, company.estimates, f => f.label, 5),
+      publicFacts: relevantHistory(q, company.publicFacts, f => f.text, 5),
+    };
 
     const decisionsText = decisions.length
       ? decisions.map((d) =>
@@ -153,18 +117,9 @@ Revenue band: ${ctx?.arr_band ?? "unknown"}
 Recorded limits: ${JSON.stringify(rules)}
 ${diagnosticGuide(q)}
 
-What they build: ${descriptor}
-Who they sell to: ${targetCustomer ?? "not specified"}
-Their #1 priority right now: ${topPriority ?? "not specified"}
-Sector: ${sector} | Geography: ${geography}
-Revenue model: ${revenueModel}
-Strategic priorities: ${priorities}
-Competitors: ${competitors}
+${companyContextBlock(selected)}
 
-Additional context they've given you:
-${additionalContext}
-
-Use company details only when they change the decision. A suggestion that would read the same for any B2B SaaS company is not worth sending. When their stated #1 priority and what they are actually asking about pull in different directions, say so plainly.
+Use company details only when they change the decision. Flag conflicts between priorities and the present question.
 
 Recent signals analysed:
 ${consequencesText}

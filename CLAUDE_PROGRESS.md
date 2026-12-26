@@ -1825,3 +1825,9 @@ Removed the pointer smoke and its comparison UI at Bita's request. Large website
 **Review check:** Kept the reliability branch's budget tests. Its separate ingestion-gate test requires gateFailureKind, which is absent from main. Track that dependency for integration. Added a signal route scope regression check and scripts/engine/resolve.mjs for test imports.
 
 **Verification update:** 69 tests and type checking passed at cd63082. Added scripts/engine/routes.test.mjs with fake database and model dependencies, removed the unsupported default SaaS assumption, and passed a shared cancellation signal through src/lib/ai/claude.ts for stress tests. No live account writes.
+
+## 2026-12-25 — Isolated diagnostic reliability review
+**Files changed:** src/lib/company-context/{context,constraints,field-validation}.ts, src/lib/advisor/numbers.ts, src/lib/ai/{model,claude}.ts, src/lib/decisions/engine.ts, src/lib/workspace/contract.ts, src/app/api/advisor/chat/route.ts, src/app/api/decisions/[id]/stress-test/route.ts, public/comparison/{client,engine}.js, scripts/engine/{compare,engine.test,pricing.test,scoring.test,stress-route.test}.mjs, docs/decision-review.md.
+**What was done:** Ported selected local reliability modules without merging. Added context and stale-input checks, corrected calculator precision, added monthly contribution and annualized scenarios, used model-specific settings, filtered failed benchmark groups and added diagnosis-only replay.
+**Verification:** npm run build passed locally including 97 offline tests and npx tsc --noEmit. Real model replay matched four expected categories after two initial misses. See docs/decision-review.md for limits and staging prerequisites.
+**Status:** Local review branch only. No deployment, database changes or credentials created.

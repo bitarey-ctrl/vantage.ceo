@@ -1,9 +1,10 @@
+import { normaliseCompanyContext } from "@/lib/company-context/context";
 import { NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { canAccess, getPlanAccess, type Plan } from '@/lib/plan';
 import { callClaude } from '@/lib/ai/claude';
 import { EVENTS, logEvent } from '@/lib/analytics/log-event';
-import { workspaceSupport } from '@/lib/workspace/contract';
+import { workspaceSupport, scenarioResult } from '@/lib/workspace/contract';
 import { decisionRules, stressTest, type EngineInput } from '@/lib/decisions/engine';
 
 export const maxDuration = 180;
@@ -15,9 +16,6 @@ const RUNS_PER_HOUR = 10;
 type Option = { title?: string; description?: string; expected?: string; reasonRejected?: string; comparisonChoice?: unknown };
 const options = (v: unknown) => (Array.isArray(v) ? (v as Option[]) : []).filter((o) => o && typeof o === 'object');
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null);
-const names = (v: unknown) => (Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [])
-  .map((c) => (typeof c === 'string' ? c : String((c as { name?: string })?.name ?? '')).trim()).filter(Boolean).slice(0, 10);
-
 /** Runs the full decision engine on one open decision. Saves only the blind spots, on that decision. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -29,17 +27,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: 'Sign in again to continue.' }, 401);
 
-    const { data: profile } = await supabase.from('profiles').select('company_name, plan, trial_ends_at, business_model, geography, industry').eq('id', user.id).maybeSingle();
+    const { data: profile, error: profileError } = await supabase.from('profiles').select('company_name, plan, trial_ends_at, business_model, geography, industry').eq('id', user.id).maybeSingle();
+    if (profileError || !profile) return json({ error: 'Profile unavailable.' }, 503);
     if (!canAccess('blind_spots', getPlanAccess((profile?.plan ?? 'trial') as Plan, profile?.trial_ends_at ?? null))) return json({ error: 'Your current plan does not include this.' }, 403);
 
-    const { data: decision } = await supabase.from('decisions').select('id, updated_at, title, description, deadline, status, source, source_id, known_context, open_questions, alternatives_considered').eq('id', id).eq('profile_id', user.id).maybeSingle();
+    const { data: decision, error: decisionError } = await supabase.from('decisions').select('id, updated_at, title, description, deadline, status, source, source_id, known_context, open_questions, alternatives_considered').eq('id', id).eq('profile_id', user.id).maybeSingle();
+    if (decisionError) return json({ error: 'Decision unavailable.' }, 503);
     if (!decision) return json({ error: 'Decision not found.' }, 404);
     if (decision.status !== 'open') return json({ error: 'This choice is already recorded. Reconsider it in a new decision.' }, 409);
 
-    // Guards the bill against a stuck button, not normal use. Fails open.
+    // Do not start billable work if the recent usage count is unavailable.
     const admin = await createAdminClient();
-    const { count } = await admin.from('feature_events').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('event', EVENTS.blind_spot_scan).gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
-    if ((count ?? 0) >= RUNS_PER_HOUR) return json({ error: 'You’ve run a lot of these in the last hour. Try again a little later.' }, 429);
+    const { count, error: usageError } = await admin.from('feature_events').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('event', EVENTS.blind_spot_scan).gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
+    if (usageError || count == null) return json({ error: 'Usage check unavailable. Try again later.' }, 503);
+    if (count >= RUNS_PER_HOUR) return json({ error: 'You’ve run a lot of these in the last hour. Try again a little later.' }, 429);
 
     const [contextRes, workspaceRes, triageRes, pastRes] = await Promise.all([
       supabase.from('ceo_context').select('*').eq('profile_id', user.id).maybeSingle(),
@@ -48,8 +49,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       supabase.from('decisions').select('title, rationale, actual_outcome, alternatives_considered, updated_at').eq('profile_id', user.id).eq('status', 'decided').neq('id', id).order('updated_at', { ascending: false }).limit(8),
     ]);
     // Without the company context this would be a confident answer about nobody in particular.
-    if (contextRes.error || workspaceRes.error) return json({ error: 'Your company context could not be loaded, so nothing was analysed. Try again in a minute.' }, 502);
+    if (contextRes.error || workspaceRes.error || triageRes.error || pastRes.error) return json({ error: 'Your company context could not be loaded, so nothing was analysed. Try again in a minute.' }, 502);
     const c = (contextRes.data ?? {}) as Record<string, unknown>;
+    const company = normaliseCompanyContext(user.id, profile, c);
     const parsed = workspaceSupport.safeParse(workspaceRes.data?.support ?? {});
     if (!parsed.success) return json({ error: 'Decision context is invalid. Review the saved evidence first.' }, 422);
     const support = parsed.data;
@@ -57,17 +59,32 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const signals = (triageRes.data ?? []).map((r) => r.signal as unknown as Sig | null).filter((s): s is Sig => Boolean(s?.title));
     signals.sort((a, b) => Number(b.id === decision.source_id) - Number(a.id === decision.source_id));
 
+    const calculation = support.scenario && scenarioResult(support.scenario);
+    const sensitivity = calculation?.available ? [
+      'Monthly revenue at supplied volumes: ' + calculation.current + ' vs ' + calculation.proposed,
+      'Annualized at unchanged volume: ' + calculation.annualCurrent + ' vs ' + calculation.annualProposed,
+      'Customers to match revenue: ' + calculation.breakEvenCustomers,
+      calculation.contribution && ('Monthly contribution: ' + calculation.contribution.current + ' vs ' + calculation.contribution.proposed +
+        '. ' + (calculation.contribution.warning || 'Customers to match contribution: ' + calculation.contribution.requiredCustomers)),
+      calculation.limitation,
+    ].filter(Boolean).join('. ') : '';
     const input: EngineInput = {
       decision: {
         title: decision.title, whyNow: decision.description, goal: support.goal, limit: support.limit, deadline: decision.deadline,
         known: decision.known_context, open: decision.open_questions, waiting: support.inaction,
         options: options(decision.alternatives_considered).map((o) => ({ title: o.title || o.description || 'Untitled', gain: str(o.expected), giveUp: str(o.reasonRejected) })),
-        evidence: support.evidence.map((e) => ({ kind: e.kind, claim: e.claim, source: e.source, date: e.date })),
+        evidence: [
+          ...(sensitivity ? [{ kind: 'assumption', claim: sensitivity, source: 'Calculated scenario, not observed demand', date: null, decisive: true }] : []),
+          ...support.evidence.map((e) => ({ kind: e.kind, claim: e.claim, source: e.source, date: e.date, limit: e.limit, decisive: e.decisive })),
+        ],
       },
       company: {
-        name: profile?.company_name ?? null, product: str(c.product_description), customers: str(c.target_customer),
-        focus: str(c.top_priority_other) || str(c.top_priority), revenueModel: str(c.revenue_model) || (profile?.business_model ?? null),
-        geography: str(c.geography_detail) || (profile?.geography ?? null), stage: str(c.arr_band), competitors: names(c.competitors), notes: str(c.additional_context),
+        name: company.companyName, product: company.product, customers: company.buyers,
+        focus: company.topPriority, revenueModel: company.revenueModel,
+        geography: company.geography.join(', '), stage: str(c.arr_band), competitors: company.competitors,
+        notes: [company.notes, ...company.dependencies.map(f => 'Dependency: ' + f.text),
+          ...company.estimates.map(e => e.label + ': ' + e.value + ' ' + e.unit + ' (' + e.basis + ')'),
+          ...company.publicFacts.map(f => 'Research (' + (f.basis ?? 'unverified') + '): ' + f.text)].filter(Boolean).join('\n'),
       },
       rules: decisionRules(c),
       signals: signals.map((s) => ({ title: s.title, whatHappened: s.what_happened, source: s.source, date: s.published_at })),
@@ -86,11 +103,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
     signal.throwIfAborted();
 
+    // Reject results computed while the saved evidence or company changed.
+    const [latestCtx, latestSupport] = await Promise.all([
+      supabase.from('ceo_context').select('*').eq('profile_id', user.id).maybeSingle(),
+      supabase.from('decision_workspaces').select('support').eq('decision_id', id).eq('profile_id', user.id).maybeSingle(),
+    ]);
+    if (latestCtx.error || latestSupport.error) return json({ error: 'Could not verify current evidence.' }, 503);
+    if (company.version !== normaliseCompanyContext(user.id, profile, latestCtx.data).version ||
+        JSON.stringify(input.rules) !== JSON.stringify(decisionRules(latestCtx.data)) ||
+        JSON.stringify(latestSupport.data?.support) !== JSON.stringify(workspaceRes.data?.support)) {
+      return json({ error: 'Your evidence changed during analysis. Reload and retry.' }, 409);
+    }
     // An inconclusive re-check invalidates previous findings too.
     {
-      const { data: row } = await supabase.from('decisions')
+      const { data: row, error: saveError } = await supabase.from('decisions')
         .update({ blind_spots: result.blindSpots.map(({ title, what, severity, category, check, evidence, alreadyKnown }) => ({ category, severity, title, description: what, check, evidence, alreadyKnown })) })
         .eq('id', id).eq('profile_id', user.id).eq('status', 'open').eq('updated_at', decision.updated_at).select('id').maybeSingle();
+      if (saveError) return json({ error: 'Could not save the analysis.' }, 503);
       if (!row) return json({ error: 'Unable to save. Reload the open decision before retrying.' }, 409);
     }
     // Counts only, never decision text.

@@ -1,3 +1,4 @@
+import { decisionSettings, completeText } from "./model";
 import Anthropic from "@anthropic-ai/sdk";
 
 const anthropic = new Anthropic({
@@ -26,7 +27,7 @@ export async function callClaude<T>(
 
   const response = await anthropic.messages.create({
     model: CLAUDE_MODEL,
-    max_tokens: maxTokens,
+    ...(options.signal ? decisionSettings(CLAUDE_MODEL, maxTokens) : { max_tokens: maxTokens }),
     messages: [
       {
         role: "user",
@@ -40,7 +41,7 @@ export async function callClaude<T>(
     throw new Error("Unexpected response type from Claude API");
   }
 
-  const text = content.text.trim();
+  const text = options.signal ? completeText(response) : content.text.trim();
 
   // Try to extract JSON from code blocks first, then raw
   const codeBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -54,7 +55,7 @@ export async function callClaude<T>(
     return JSON.parse(finalJson) as T;
   } catch {
     throw new Error(
-      `Failed to parse Claude response as JSON: ${finalJson.slice(0, 300)}`
+      `Failed to parse Claude response as JSON`
     );
   }
 }

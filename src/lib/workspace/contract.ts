@@ -60,20 +60,40 @@ export const scenarioInput = z.object({
   currentCustomers: finiteOrEmpty.default(''),
   newPrice: finiteOrEmpty.default(''),
   newCustomers: finiteOrEmpty.default(''),
+  unitCost: finiteOrEmpty.optional(),
 });
 export type ScenarioInput = z.infer<typeof scenarioInput>;
 
 /** Same arithmetic and limits as public/comparison/engine.js `scenario`. Blank is not zero. */
 export function scenarioResult(input: ScenarioInput) {
   const fields = ['currentPrice', 'currentCustomers', 'newPrice', 'newCustomers'] as const;
-  if (fields.some((k) => input[k] === '')) return { available: false as const, reason: 'Add your own price and customer assumptions. Blank is not zero.' };
-  const v = Object.fromEntries(fields.map((k) => [k, Number(input[k])])) as Record<(typeof fields)[number], number>;
-  if (Object.values(v).some((x) => !Number.isFinite(x) || x < 0) || v.currentPrice === 0 || v.newPrice === 0) {
-    return { available: false as const, reason: 'Prices must be above zero. Customer counts must be zero or more.' };
-  }
-  const current = v.currentPrice * v.currentCustomers, proposed = v.newPrice * v.newCustomers;
-  return { available: true as const, current, proposed, delta: proposed - current, breakEvenCustomers: Math.ceil(current / v.newPrice),
-    limitation: 'Monthly revenue sensitivity only. No costs, churn prediction or probability of success.' };
+  const missing = (x: unknown) => x == null || String(x).trim() === '';
+  if (fields.some(k => missing(input[k]))) return { available: false as const, reason: 'Add your own price and customer assumptions. Blank is not zero.' };
+  // Work in minor units. Reject unsupported precision instead of silently rounding.
+  const cents = (x: unknown) => {
+    const parts = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(x).trim());
+    return parts ? Number(parts[1] + (parts[2] || '').padEnd(2, '0')) : NaN;
+  };
+  const count = (x: unknown) => /^\d+$/.test(String(x).trim()) ? Number(x) : NaN;
+  const a = cents(input.currentPrice), b = cents(input.newPrice);
+  const n = count(input.currentCustomers), m = count(input.newCustomers);
+  const hasCost = !missing(input.unitCost), cost = hasCost ? cents(input.unitCost) : 0;
+  if (![a,b,n,m,cost].every(Number.isSafeInteger) || !a || !b)
+    return { available: false as const, reason: 'Use positive prices, nonnegative cost (up to two decimals), and whole customer counts.' };
+  const before = a*n, after = b*m, base = (a-cost)*n, next = (b-cost)*m;
+  if (![before*12,after*12,base,next,next-base].every(Number.isSafeInteger) ||
+      [before,after,base,next].some(x => Math.abs(x) > 1e14))
+    return { available: false as const, reason: 'Amounts are too large for a reliable comparison.' };
+  const contribution = hasCost ? {
+    current: base/100, proposed: next/100, delta: (next-base)/100,
+    requiredCustomers: b > cost && base > 0 ? Math.ceil(base/(b-cost)) : null,
+    warning: b <= cost ? 'The proposed price does not cover a positive contribution per customer.' :
+      base <= 0 ? 'Current contribution is not positive. Matching it is not a useful target.' : ''
+  } : null;
+  return { available: true as const, current: before/100, proposed: after/100, delta: (after-before)/100,
+    annualCurrent: before*12/100, annualProposed: after*12/100, breakEvenCustomers: Math.ceil(before/b), contribution,
+    limitation: hasCost ? 'Same variable cost per customer in both cases. Excludes fixed costs and churn.' :
+      'Monthly revenue sensitivity only. No costs, churn prediction or probability of success.' };
 }
 
 export const choiceSnapshot = z.object({

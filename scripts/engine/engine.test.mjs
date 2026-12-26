@@ -128,3 +128,25 @@ test('prefer matching history and retain the stated constraint without old limit
   assert.deepEqual(E.decisionRules({}), []);
   assert.match(E.diagnosticGuide('Should we lower prices?'), /Silence/);
 });
+
+test('a decisive source and caveat survive trimming without turning a hypothesis into evidence',()=>{
+  const c=structuredClone(input);
+  c.decision.evidence=Array.from({length:30},(_,i)=>({kind:'business',claim:'old '+i}));
+  c.decision.evidence.push({kind:'assumption',claim:'Price sensitivity',source:'Interview',limit:'Unqualified buyer',decisive:true});
+  const f=E.buildFacts(c).find(x=>x.text.includes('Price sensitivity'));
+  assert.ok(f.pinned);
+  assert.equal(f.observation,false);
+  assert.match(f.text,/Interview.*Unqualified buyer/);
+});
+
+for(const item of cases) test('isolated prompt boundary across fixtures / '+item.id,async()=>{
+  const c=structuredClone(item.input);
+  c.company.notes='PrivateCanary';
+  const facts=E.buildFacts(c);
+  const use=facts.filter(f=>f.observation).map(f=>({id:f.id}));
+  const m=model({frame:frame({problem:item.expect.problem,use,enough:item.id!=='thin'}),verdict:verdict({blindSpots:[]})});
+  const result=await E.stressTest(c,m.ask);
+  assert.equal(result.status,item.id==='thin'?'need_more':'no_critical');
+  assert.match(m.seen[0],/PrivateCanary/);
+  for(const p of m.seen.slice(1)) assert.doesNotMatch(p,/PrivateCanary/);
+});
